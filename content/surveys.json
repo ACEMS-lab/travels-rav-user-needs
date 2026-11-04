@@ -1,10 +1,9 @@
 {
   "title": "Take the survey",
   "intro": "Your answers help shape autonomous vehicle services for rural and tribal communities.",
-  "consentNote": "[Placeholder: privacy and consent statement approved by Dr. Li / IRB.]",
   "comingSoon": "This survey will appear here once the link is available.",
-  "fallbackText": "Survey not displaying?",
-  "fallbackLinkLabel": "Open it in a new tab",
+  "fallbackText": "Prefer a bigger view, or survey not displaying?",
+  "fallbackLinkLabel": "Open the survey in a new tab",
   "defaultTab": "resident",
 
   "tabs": [
@@ -12,13 +11,13 @@
       "key": "resident",
       "label": "I'm a resident (consumer)",
       "url": "https://milwaukee.qualtrics.com/jfe/form/SV_0P38qkFSxQf1Aea",
-      "description": "For rural and tribal residents, older adults, people with disabilities, non-drivers, and caregivers. Asks about your travel needs, assistance and access needs, comfort with AV services, and how services should work. [Placeholder: time to complete.]"
+      "description": "For rural and tribal residents, older adults, people with disabilities, non-drivers, and caregivers. Asks about your travel needs, assistance and access needs, comfort with AV services, and how services should work. Takes about 10–12 minutes."
     },
     {
       "key": "provider",
       "label": "I'm a service provider",
       "url": "https://milwaukee.qualtrics.com/jfe/form/SV_diEcezRqx8Zn1KC",
-      "description": "For transit agencies, aging and disability services, volunteer driver programs, tribal transportation programs, and other organizations that provide rural transportation. Asks about service challenges, where AVs could help, and what a pilot would need. [Placeholder: time to complete.]"
+      "description": "For transit agencies, aging and disability services, volunteer driver programs, tribal transportation programs, and other organizations that provide rural transportation. Asks about service challenges, where AVs could help, and what a pilot would need. Takes about 5–10 minutes."
     }
   ]
 }

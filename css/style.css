@@ -39,7 +39,9 @@ body {
 a { color: var(--brand); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 a:hover { text-decoration-color: var(--brand); }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 .6em; }
-h2 { font-size: 1.8rem; color: var(--brand); display: inline-block; padding-bottom: .15em; border-bottom: 4px solid var(--accent); }
+h2 { font-size: 1.8rem; color: var(--brand); position: relative; padding-bottom: .3em; }
+/* short gold bar under each section heading (same length whatever the title) */
+h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: .25in; height: 4px; background: var(--accent); }
 p { margin: 0 0 1em; }
 .small { font-size: .9rem; color: var(--muted); }
 
@@ -146,10 +148,17 @@ p { margin: 0 0 1em; }
   padding: 18px;
 }
 .card h3 { color: var(--brand); font-size: 1.1rem; }
+.services-intro { margin: 28px 0 0; }
 
 /* 8a. SURVEY SWITCH (the two tabs above the survey) */
-.survey-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+/* inline-grid with equal columns: both buttons take the width of the longer label */
+.survey-tabs { display: inline-grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 16px 0 8px; }
+/* narrow phones: the two buttons do not fit side by side on one line each, so stack them (same width, one line tall) */
+@media (max-width: 520px) {
+  .survey-tabs { grid-template-columns: 1fr; }
+}
 .survey-tab {
+  white-space: nowrap;    /* keep each label on one line so both buttons stay the same height */
   font: inherit;
   font-weight: 600;
   padding: 10px 18px;
@@ -159,6 +168,8 @@ p { margin: 0 0 1em; }
   color: var(--brand);
   cursor: pointer;
 }
+.survey-fallback { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.survey-fallback .btn { padding: 8px 18px; }
 .survey-tab:hover { background: var(--accent-soft); }
 .survey-tab[aria-selected="true"] { background: var(--brand); color: #fff; box-shadow: inset 0 -4px 0 var(--accent); }   /* the active tab */
 .survey-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -185,6 +196,10 @@ p { margin: 0 0 1em; }
 
 /* 8c. LOGO IMAGE, RESULT FIGURES, WARNINGS */
 .brand-logo { height: 48px; width: auto; display: block; }
+/* Second logo (UWM) beside the TRAVELS logo, set by brand.partnerLogo in site.json.
+   A thin line separates the two; margin-right: auto keeps the menu on the far right. */
+.brand-partner { display: flex; align-items: center; margin: 0 auto 0 16px; padding-left: 16px; border-left: 1px solid var(--border); }
+.brand-partner img { height: 40px; width: auto; display: block; }
 
 /* Header style used when a logo is set: white bar, black text and a gold line underneath */
 .site-header.logo-header { background: #fff; color: var(--brand); border-bottom: 4px solid var(--accent); }
@@ -251,6 +266,86 @@ p { margin: 0 0 1em; }
 .to-top:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .to-top[hidden] { display: none; }   /* make sure "hidden" wins over the display rules above */
 
+/* 8f. SURVEY RESULTS PAGE (survey-results.html) */
+.hero-text { max-width: 720px; }
+/* the results hero has two paragraphs, so it is taller; keep the picture the same size as on the main page */
+body[data-home] .hero-art { height: min(100%, 470px); }
+.topic-intro { max-width: 760px; }
+/* Overview numbers (states, residents, providers): plain text on the white page.
+   Black numbers, because UWM gold on white is too faint to read. */
+.glance-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 32px; }
+.glance-list li { display: flex; flex-direction: column; }
+.glance-value { color: var(--text); font-size: 2.6rem; font-weight: 700; line-height: 1.1; }
+.glance-label { color: var(--text); font-weight: 700; font-size: 1.05rem; margin-top: 2px; }
+.glance-text { color: var(--muted); font-size: .9rem; line-height: 1.4; }
+.result.chart figcaption { padding: 14px 16px 4px; }
+.result.chart img { padding: 4px 8px; }
+/* A "wide" figure (e.g. the state map) spans both columns; the image is capped so it is not too tall */
+.grid > .result.wide { grid-column: 1 / -1; }
+.result.wide img { max-width: 860px; margin: 0 auto; }
+.result img[hidden] { display: none; }   /* the PNG hidden once the interactive map is built */
+
+/* Interactive state map (js/state-map.js). Colors of states and circles come from survey_results.json. */
+.state-map { padding: 4px 16px 0; }
+/* "Show" + three equal pill buttons, shaped like the home page buttons (.btn in section 5) */
+.map-toggle { display: grid; grid-template-columns: auto repeat(3, 168px); justify-content: start; align-items: center; gap: 8px; }
+.map-toggle-label { font-weight: 700; }
+.map-toggle .btn {
+  font: inherit; font-weight: 600; cursor: pointer; background: transparent; color: #000;
+  border: 2px solid #000; padding: 3px 12px; line-height: 1.3; font-size: .875rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px;
+}
+.map-toggle .btn:hover { background: #000; color: var(--accent); }
+.map-toggle .btn[aria-pressed="true"] { background: #000; color: var(--accent); }   /* like "Take the survey" */
+.map-toggle .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.map-toggle .sw.dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; flex: none;
+  box-shadow: 0 0 0 2px #fff; }                /* white ring keeps the black dot visible on a black button */
+/* Map; the size key sits inside it, in the empty ocean at the lower right */
+.map-stage { position: relative; max-width: 860px; margin: 8px auto 0; }
+.map-stage svg { display: block; width: 100%; height: auto; overflow: visible; }
+.map-stage .state { stroke-width: 1; cursor: pointer; }
+.map-stage .state:focus { outline: none; }          /* the thick outline drawn by state-map.js shows focus */
+.map-stage .marks circle { cursor: pointer; }
+.map-stage .labels, .map-stage .focus-outline { pointer-events: none; }
+.map-stage text { font-family: inherit; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.map-stage .code { font-size: 15px; fill: var(--muted); }
+.map-stage .code.partner { font-weight: 700; fill: var(--text); }
+.map-stage .count { font-size: 20px; font-weight: 700; stroke: none; }
+.map-key { position: absolute; right: 0; bottom: 0; max-width: 150px; }
+/* not enough open ocean at this width (decided in state-map.js), or a phone: the key goes under the map */
+.map-key.below { position: static; max-width: none; display: flex; flex-direction: column; align-items: center; margin-top: 6px; }
+.map-key-title { margin: 0 0 4px; font-size: .8rem; line-height: 1.3; }
+.map-key svg { display: block; overflow: visible; }
+.map-key .key-text { font-size: 12px; fill: var(--muted); }
+.map-key-partner { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: .78rem; line-height: 1.25; }
+.map-key-partner .sw { display: inline-block; width: 13px; height: 13px; flex: none; border: 2px solid; border-radius: 2px; }
+.map-tip {
+  position: absolute; z-index: 2; pointer-events: none; max-width: 260px;
+  background: var(--brand); color: #fff; font-size: .9rem; line-height: 1.35;
+  padding: 6px 10px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0;
+}
+/* Phones: buttons stack, the key moves under the map, and only partner-state codes stay on the map */
+@media (max-width: 600px) {
+  .state-map { padding: 4px 10px 0; }
+  .map-toggle { grid-template-columns: 1fr; gap: 6px; }
+  .map-key-title { text-align: center; }
+  .map-stage .code:not(.partner), .map-stage .callout { display: none; }
+  .map-stage .code.partner { font-size: 24px; }
+  .map-stage .count { font-size: 26px; }
+}
+.chart-caption { padding: 0 16px; margin: 8px 0; }
+.figure-data { padding: 0 16px 14px; font-size: .9rem; }
+.figure-data summary { cursor: pointer; font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+.figure-data table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+.figure-data th, .figure-data td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+.figure-data td { text-align: right; font-variant-numeric: tabular-nums; }
+.results-more { margin-top: 20px; }
+
 /* 9. FOOTER */
 .site-footer { background: var(--brand); color: #ddd; padding: 28px 0; border-top: 4px solid var(--accent); }
 .site-footer a { color: var(--accent); }
@@ -268,6 +363,7 @@ p { margin: 0 0 1em; }
    Everything inside @media applies ONLY when the screen is 800px wide or less. */
 @media (max-width: 800px) {
   .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }   /* single column */
+  .glance-list { grid-template-columns: 1fr; }                          /* Overview numbers stacked */
   .menu-toggle {
     display: block;
     background: transparent;
@@ -290,6 +386,8 @@ p { margin: 0 0 1em; }
   .site-nav a { display: block; margin: 0; padding: 10px 0; }
   .survey-box iframe { height: 600px; }
   .brand-logo { height: 40px; }
+  .brand-partner { margin-left: 12px; padding-left: 12px; }
+  .brand-partner img { height: 32px; }
   .step { flex-direction: column; gap: 6px; }
   /* on phones the picture is only a faint backdrop behind the text */
   .hero-art { opacity: .35; }

@@ -6,6 +6,10 @@
 
 const CONTENT_DIR = "content/";
 
+// Other pages (e.g. survey-results.html) set data-home="index.html" on <body>,
+// so the menu links go back to the sections of the main page
+const HOME_PAGE = document.body.dataset.home || "";
+
 /* ---------- Helpers ---------- */
 
 // Makes text safe to put inside HTML (so a "<" in your text cannot break the page)
@@ -14,16 +18,33 @@ function esc(value) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
+// Like esc(), but also turns [link text](https://...) in a JSON text into a link that opens in a new tab
+function escWithLinks(value) {
+  return esc(value).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+
 // Downloads one JSON file from content/ and turns it into a JavaScript object
 async function loadJSON(name) {
-  const response = await fetch(CONTENT_DIR + name + ".json");
+  const response = await fetch(CONTENT_DIR + name + ".json", { cache: "no-cache" });
   if (!response.ok) throw new Error(name + ".json could not be loaded (status " + response.status + ")");
   return response.json();
 }
 
-// Links that start with http open in a new tab; "#section" links stay on the page
-function linkAttrs(href) {
-  return /^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : "";
+// Links that start with http open in a new tab, and so does any link with "newTab": true in its JSON;
+// "#section" links stay on the page
+function opensNewTab(href, newTab) {
+  return Boolean(newTab) || /^https?:/i.test(href);
+}
+
+function linkAttrs(href, newTab) {
+  return opensNewTab(href, newTab) ? ' target="_blank" rel="noopener"' : "";
+}
+
+// A button link ({label, href, style, newTab} in the JSON). Buttons that open a new tab get a ↗ arrow.
+function buttonHTML(b) {
+  return '<a class="btn btn-' + esc(b.style || "primary") + '" href="' + esc(b.href) + '"' + linkAttrs(b.href, b.newTab) + ">" +
+    esc(b.label) + (opensNewTab(b.href, b.newTab) ? ' <span aria-hidden="true">↗</span>' : "") + "</a>";
 }
 
 // The empty box inside a section (see data-fill in index.html)
@@ -53,17 +74,40 @@ function renderSite(site) {
     brandLink.rel = "noopener";
   }
 
+  // Optional second logo next to the first (brand.partnerLogo in site.json, e.g. UWM), with its own link.
+  // It is a separate link because a link cannot sit inside the brand link.
+  const oldPartner = document.querySelector(".brand-partner");
+  if (oldPartner) oldPartner.remove();
+  const p = site.brand.partnerLogo;
+  if (p && p.src) {
+    const partner = document.createElement(p.href ? "a" : "span");
+    partner.className = "brand-partner";
+    if (p.href) {
+      partner.href = p.href;
+      if (p.newTab) { partner.target = "_blank"; partner.rel = "noopener"; }
+    }
+    const img = document.createElement("img");
+    img.src = p.src;
+    img.alt = p.alt || "";
+    partner.appendChild(img);
+    brandLink.after(partner);
+  }
+
   // With a logo, the header turns white so a colored logo stays visible (see .logo-header in style.css)
   document.querySelector(".site-header").classList.toggle("logo-header", Boolean(site.brand.logo));
 
   // Navigation links
   document.getElementById("siteNav").innerHTML = site.nav
-    .map(item => '<a href="#' + esc(item.target) + '">' + esc(item.label) + "</a>")
+    .map(item => '<a href="' + esc(HOME_PAGE) + "#" + esc(item.target) + '">' + esc(item.label) + "</a>")
     .join("");
 
-  // Hero (big title area)
+  // Hero (big title area): the main page uses site.json; other pages fill their own hero
   const h = site.hero;
+  if (box("hero") && !HOME_PAGE) renderHero(h);
+  renderFooter(site.footer);
+}
 
+function renderHero(h) {
   // Optional decorative picture behind the hero text: hero.background in site.json (leave "" for none)
   const heroSection = document.getElementById("hero");
   const oldArt = heroSection.querySelector(".hero-art");
@@ -80,19 +124,15 @@ function renderSite(site) {
     '<p class="eyebrow">' + esc(h.eyebrow) + "</p>" +
     "<h1>" + esc(h.title) + "</h1>" +
     '<p class="lead">' + esc(h.lead) + "</p>" +
+    (h.text ? '<p class="hero-text">' + esc(h.text) + "</p>" : "") +   // optional second paragraph
     '<div class="button-row">' +
       h.buttons.map(b =>
-        '<a class="btn btn-' + esc(b.style) + '" href="' + esc(b.href) + '"' + linkAttrs(b.href) + ">" + esc(b.label) + "</a>"
+        buttonHTML(b)
       ).join("") +
     "</div>";
+}
 
-  // Footer
-  const f = site.footer;
-  document.getElementById("footerContent").innerHTML =
-    "<p>" + esc(f.before) +
-    '<a href="' + esc(f.linkUrl) + '" target="_blank" rel="noopener">' + esc(f.linkLabel) + "</a>" +
-    esc(f.after) + "</p>" +
-    '<p class="small">© ' + new Date().getFullYear() + " " + esc(f.copyright) + "</p>";
+function renderFooter(f) {
   const logos = (f.logos || []).map(l =>
     '<a href="' + esc(l.href) + '" target="_blank" rel="noopener">' +
     '<img src="' + esc(l.src) + '" alt="' + esc(l.alt) + '"' + (l.height ? ' style="height:' + Number(l.height) + 'px"' : "") + '></a>'
@@ -111,14 +151,21 @@ function gridClass(count) {
 }
 
 function renderAbout(about) {
+  const sv = about.services;
   box("about").innerHTML =
     "<h2>" + esc(about.title) + "</h2>" +
-    about.paragraphs.map(p => "<p>" + esc(p) + "</p>").join("") +
+    about.paragraphs.map(p => "<p>" + escWithLinks(p) + "</p>").join("") +
     '<div class="grid ' + gridClass(about.tasks.length) + '">' +
       about.tasks.map(t =>
         '<article class="card"><h3>' + esc(t.title) + "</h3><p>" + esc(t.text) + "</p></article>"
       ).join("") +
-    "</div>";
+    "</div>" +
+    (sv ? '<p class="services-intro">' + esc(sv.intro) + "</p>" +
+      '<div class="grid four">' +
+        sv.items.map(s =>
+          '<article class="card"><h3>' + esc(s.name) + "</h3><p>" + esc(s.text) + "</p></article>"
+        ).join("") +
+      "</div>" : "");
 }
 
 // Progress timeline: each step has a status ("Completed", "In progress", "Planned") shown as a colored badge
@@ -137,17 +184,6 @@ function renderProgress(progress) {
     "</ol>";
 }
 
-function renderServices(services) {
-  box("services").innerHTML =
-    "<h2>" + esc(services.title) + "</h2>" +
-    "<p>" + esc(services.intro) + "</p>" +
-    '<div class="grid four">' +
-      services.items.map(s =>
-        '<article class="card"><h3>' + esc(s.name) + "</h3><p>" + esc(s.text) + "</p></article>"
-      ).join("") +
-    "</div>";
-}
-
 function renderSurveys(cfg) {
   box("survey").innerHTML =
     "<h2>" + esc(cfg.title) + "</h2>" +
@@ -160,8 +196,10 @@ function renderSurveys(cfg) {
     "</div>" +
     '<p id="surveyDescription" class="small survey-description"></p>' +
     '<div id="surveyBox" class="survey-box" role="tabpanel" aria-live="polite"></div>' +
-    '<p class="small">' + esc(cfg.fallbackText) +
-    ' <a id="surveyFallback" href="#" target="_blank" rel="noopener">' + esc(cfg.fallbackLinkLabel) + "</a>.</p>";
+    '<div class="survey-fallback">' +
+      '<span class="small">' + esc(cfg.fallbackText) + "</span> " +
+      '<a id="surveyFallback" class="btn btn-ghost" href="#" target="_blank" rel="noopener">' +
+      esc(cfg.fallbackLinkLabel) + " ↗</a></div>";
 
   const surveyBox = document.getElementById("surveyBox");
   const fallback = document.getElementById("surveyFallback");
@@ -211,6 +249,7 @@ function renderResults(results) {
   const items = results.items || [];
   box("results").innerHTML =
     "<h2>" + esc(results.title) + "</h2>" +
+    (results.intro ? "<p>" + esc(results.intro) + "</p>" : "") +
     (items.length === 0
       ? '<div class="placeholder">' + esc(results.emptyMessage) + "</div>"
       : '<div class="grid two">' + items.map(item =>
@@ -218,7 +257,11 @@ function renderResults(results) {
             '<img src="' + esc(item.image) + '" alt="' + esc(item.alt) + '">' +
             "<figcaption><strong>" + esc(item.title) + "</strong><br>" + esc(item.caption) + "</figcaption>" +
           "</figure>"
-        ).join("") + "</div>");
+        ).join("") + "</div>") +
+    // Button to survey-results.html (detailsLink in results.json; leave href empty to hide it)
+    (results.detailsLink && results.detailsLink.href
+      ? '<p class="results-more">' + buttonHTML(results.detailsLink) + "</p>"
+      : "");
 }
 
 function renderTeam(team) {
@@ -238,15 +281,17 @@ function renderTeam(team) {
 /* ---------- Page start ---------- */
 
 // Which content file fills which section, and which function builds it
+// A page lists only the sections it has: survey-results.html adds its own via PAGE_SECTIONS
+// (defined in js/survey-results.js, which is loaded before this file)
 const SECTIONS = [
   { file: "site",     build: renderSite,     sectionId: "hero" },
   { file: "about",    build: renderAbout,    sectionId: "about" },
   { file: "progress", build: renderProgress, sectionId: "progress" },
-  { file: "services", build: renderServices, sectionId: "services" },
   { file: "surveys",  build: renderSurveys,  sectionId: "survey" },
   { file: "results",  build: renderResults,  sectionId: "results" },
   { file: "team",     build: renderTeam,     sectionId: "team" }
-];
+].concat(typeof PAGE_SECTIONS !== "undefined" ? PAGE_SECTIONS : [])
+ .filter(s => s.file === "site" || box(s.sectionId));
 
 function showWarning(message) {
   const warning = document.getElementById("loadWarning");
@@ -305,6 +350,12 @@ function animateScrollTo(targetY) {
   scrollFrame = requestAnimationFrame(step);
 }
 
+// Page position of a section, just below the sticky header
+function sectionTop(target) {
+  const header = document.querySelector(".site-header");
+  return Math.max(0, target.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0));
+}
+
 // Any link that points to a place on this page (#about, #survey, #top ...) scrolls smoothly,
 // and stops just below the sticky header instead of hiding the section title behind it
 function setupSmoothScroll() {
@@ -316,9 +367,7 @@ function setupSmoothScroll() {
     const target = id === "top" ? null : document.getElementById(id);
     if (id !== "top" && !target) return;
     event.preventDefault();
-    const header = document.querySelector(".site-header");
-    const y = target ? target.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0) : 0;
-    animateScrollTo(Math.max(0, y));
+    animateScrollTo(target ? sectionTop(target) : 0);
     try { history.pushState(null, "", "#" + id); } catch (e) { /* not important */ }
   });
   // If the visitor grabs the scroll wheel, a finger, or a key mid-animation, let them take over
@@ -366,4 +415,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       showWarning("Part of the page could not load. Open the browser console (F12) for details.");
     }
   });
+
+  // Arriving from another page with a #section in the link (e.g. index.html#survey from the results page):
+  // the browser tried to jump there before the sections were filled, so jump again now. Wait for the
+  // figures above it to load first (at most 3 seconds), because they push the section down.
+  const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (target) {
+    const pending = Array.from(document.images).filter(img => !img.complete)
+      .map(img => new Promise(done => { img.addEventListener("load", done); img.addEventListener("error", done); }));
+    await Promise.race([Promise.all(pending), new Promise(done => setTimeout(done, 3000))]);
+    window.scrollTo(0, sectionTop(target));
+  }
 });

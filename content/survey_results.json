@@ -1,0 +1,1551 @@
+{
+  "pageTitle": "Survey Results – TRAVELS Project 1",
+  "nav": [
+    {
+      "label": "Overview",
+      "target": "overview"
+    },
+    {
+      "label": "Needs",
+      "target": "needs"
+    },
+    {
+      "label": "Willingness",
+      "target": "willingness"
+    },
+    {
+      "label": "Expectations",
+      "target": "expectations"
+    },
+    {
+      "label": "Concerns",
+      "target": "concerns"
+    }
+  ],
+  "hero": {
+    "eyebrow": "Survey results · User Demand and Needs Assessment",
+    "title": "Designing rural autonomous vehicle services around real needs",
+    "background": "content/images/hero-illustration.svg",
+    "lead": "In rural and tribal communities, getting to a doctor, a store, or work can be hard without a car. Could autonomous vehicles help?",
+    "text": "More than 1,000 residents and caregivers and over 40 service providers told us who struggles to get around, what would make an AV service worth using, and what worries them.",
+    "buttons": [
+      {
+        "label": "Home page",
+        "href": "index.html",
+        "style": "ghost"
+      },
+      {
+        "label": "Take the survey",
+        "href": "index.html#survey",
+        "style": "primary"
+      },
+      {
+        "label": "Main TRAVELS website",
+        "href": "https://travels.project.wiscweb.wisc.edu",
+        "style": "ghost"
+      }
+    ]
+  },
+  "summary": {
+    "items": [
+      {
+        "value": "states_label",
+        "label": "US states",
+        "text": "Responses from across the country"
+      },
+      {
+        "value": "residents",
+        "label": "Residents",
+        "text": "Responses from rural and tribal residents"
+      },
+      {
+        "value": "providers",
+        "label": "Service providers",
+        "text": "Responses from transit agencies, aging services, and nonprofits"
+      }
+    ]
+  },
+  "tableLabel": "Show the numbers",
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "intro": "Participation is welcome from any state.",
+      "updatedLabel": "Last updated:"
+    },
+    {
+      "id": "needs",
+      "title": "Needs",
+      "intro": "How often residents have trouble getting where they need to go, which trips are hardest and why, and the challenges providers face."
+    },
+    {
+      "id": "willingness",
+      "title": "Willingness",
+      "intro": "How likely residents are to use a rural AV service and under which conditions, and where providers think AVs could help."
+    },
+    {
+      "id": "expectations",
+      "title": "Expectations",
+      "intro": "What residents want from an AV service, and what providers would need before taking part in a pilot."
+    },
+    {
+      "id": "concerns",
+      "title": "Concerns",
+      "intro": "Worries about safety, weather, security, and riding without a driver."
+    }
+  ],
+  "generated": {
+    "updated": "2026-11-04",
+    "filter": "Finished responses only. Not a random sample, so results do not represent all rural residents or providers.",
+    "summary": {
+      "residents": 1315,
+      "providers": 42,
+      "states": 50,
+      "states_label": "50+"
+    },
+    "completion_minutes": {
+      "residents": {
+        "n": 994,
+        "min": 1.8,
+        "p10": 4.5,
+        "p25": 5.9,
+        "median": 8.1,
+        "p75": 11.6,
+        "p90": 16.7,
+        "max": 211.4,
+        "mean": 10.4
+      },
+      "service providers": {
+        "n": 42,
+        "min": 3.3,
+        "p10": 4.2,
+        "p25": 5.1,
+        "median": 7.1,
+        "p75": 10.2,
+        "p90": 17.8,
+        "max": 44.5,
+        "mean": 9.8
+      }
+    },
+    "figures": [
+      {
+        "map": {
+          "shapes": "content/map/us-states-svg.json",
+          "min_cell": 5,
+          "groups": [
+            {
+              "id": "resident",
+              "label": "Residents",
+              "unit": "residents",
+              "short": "Residents",
+              "n": 1315,
+              "color": "#1a1a1a"
+            },
+            {
+              "id": "service_provider",
+              "label": "Service providers",
+              "unit": "providers",
+              "short": "Providers",
+              "n": 42,
+              "color": "#b8860b"
+            }
+          ],
+          "states": [
+            {
+              "name": "Alabama",
+              "code": "AL",
+              "resident": 33,
+              "service_provider": 0,
+              "total": 33
+            },
+            {
+              "name": "Alaska",
+              "code": "AK",
+              "resident": null,
+              "service_provider": 0,
+              "total": null
+            },
+            {
+              "name": "Arizona",
+              "code": "AZ",
+              "resident": 25,
+              "service_provider": 0,
+              "total": 25
+            },
+            {
+              "name": "Arkansas",
+              "code": "AR",
+              "resident": 33,
+              "service_provider": 0,
+              "total": 33
+            },
+            {
+              "name": "California",
+              "code": "CA",
+              "resident": 42,
+              "service_provider": 0,
+              "total": 42
+            },
+            {
+              "name": "Colorado",
+              "code": "CO",
+              "resident": 16,
+              "service_provider": 0,
+              "total": 16
+            },
+            {
+              "name": "Connecticut",
+              "code": "CT",
+              "resident": 5,
+              "service_provider": 0,
+              "total": 5
+            },
+            {
+              "name": "Delaware",
+              "code": "DE",
+              "resident": null,
+              "service_provider": 0,
+              "total": null
+            },
+            {
+              "name": "District of Columbia",
+              "code": "DC",
+              "resident": null,
+              "service_provider": 0,
+              "total": null
+            },
+            {
+              "name": "Florida",
+              "code": "FL",
+              "resident": 24,
+              "service_provider": 0,
+              "total": 24
+            },
+            {
+              "name": "Georgia",
+              "code": "GA",
+              "resident": 55,
+              "service_provider": 0,
+              "total": 55
+            },
+            {
+              "name": "Hawaii",
+              "code": "HI",
+              "resident": null,
+              "service_provider": 0,
+              "total": null
+            },
+            {
+              "name": "Idaho",
+              "code": "ID",
+              "resident": 8,
+              "service_provider": 0,
+              "total": 8
+            },
+            {
+              "name": "Illinois",
+              "code": "IL",
+              "resident": 37,
+              "service_provider": null,
+              "total": null
+            },
+            {
+              "name": "Indiana",
+              "code": "IN",
+              "resident": 32,
+              "service_provider": null,
+              "total": null
+            },
+            {
+              "name": "Iowa",
+              "code": "IA",
+              "resident": 24,
+              "service_provider": 0,
+              "total": 24
+            },
+            {
+              "name": "Kansas",
+              "code": "KS",
+              "resident": 25,
+              "service_provider": 0,
+              "total": 25
+            },
+            {
+              "name": "Kentucky",
+              "code": "KY",
+              "resident": 47,
+              "service_provider": 0,
+              "total": 47
+            },
+            {
+              "name": "Louisiana",
+              "code": "LA",
+              "resident": 23,
+              "service_provider": 0,
+              "total": 23
+            },
+            {
+              "name": "Maine",
+              "code": "ME",
+              "resident": 14,
+              "service_provider": 0,
+              "total": 14
+            },
+            {
+              "name": "Maryland",
+              "code": "MD",
+              "resident": 12,
+              "service_provider": 0,
+              "total": 12
+            },
+            {
+              "name": "Massachusetts",
+              "code": "MA",
+              "resident": 7,
+              "service_provider": 0,
+              "total": 7
+            },
+            {
+              "name": "Michigan",
+              "code": "MI",
+              "resident": 35,
+              "service_provider": 0,
+              "total": 35
+            },
+            {
+              "name": "Minnesota",
+              "code": "MN",
+              "resident": 32,
+              "service_provider": null,
+              "total": null
+            },
+            {
+              "name": "Mississippi",
+              "code": "MS",
+              "resident": 42,
+              "service_provider": 0,
+              "total": 42
+            },
+            {
+              "name": "Missouri",
+              "code": "MO",
+              "resident": 51,
+              "service_provider": 0,
+              "total": 51
+            },
+            {
+              "name": "Montana",
+              "code": "MT",
+              "resident": 7,
+              "service_provider": 0,
+              "total": 7
+            },
+            {
+              "name": "Nebraska",
+              "code": "NE",
+              "resident": 14,
+              "service_provider": 0,
+              "total": 14
+            },
+            {
+              "name": "Nevada",
+              "code": "NV",
+              "resident": null,
+              "service_provider": 0,
+              "total": null
+            },
+            {
+              "name": "New Hampshire",
+              "code": "NH",
+              "resident": 6,
+              "service_provider": 0,
+              "total": 6
+            },
+            {
+              "name": "New Jersey",
+              "code": "NJ",
+              "resident": null,
+              "service_provider": 0,
+              "total": null
+            },
+            {
+              "name": "New Mexico",
+              "code": "NM",
+              "resident": 9,
+              "service_provider": 0,
+              "total": 9
+            },
+            {
+              "name": "New York",
+              "code": "NY",
+              "resident": 39,
+              "service_provider": 0,
+              "total": 39
+            },
+            {
+              "name": "North Carolina",
+              "code": "NC",
+              "resident": 83,
+              "service_provider": 0,
+              "total": 83
+            },
+            {
+              "name": "North Dakota",
+              "code": "ND",
+              "resident": null,
+              "service_provider": 0,
+              "total": null
+            },
+            {
+              "name": "Ohio",
+              "code": "OH",
+              "resident": 70,
+              "service_provider": 0,
+              "total": 70
+            },
+            {
+              "name": "Oklahoma",
+              "code": "OK",
+              "resident": 33,
+              "service_provider": 0,
+              "total": 33
+            },
+            {
+              "name": "Oregon",
+              "code": "OR",
+              "resident": 18,
+              "service_provider": 0,
+              "total": 18
+            },
+            {
+              "name": "Pennsylvania",
+              "code": "PA",
+              "resident": 72,
+              "service_provider": 0,
+              "total": 72
+            },
+            {
+              "name": "Rhode Island",
+              "code": "RI",
+              "resident": null,
+              "service_provider": 0,
+              "total": null
+            },
+            {
+              "name": "South Carolina",
+              "code": "SC",
+              "resident": 28,
+              "service_provider": 0,
+              "total": 28
+            },
+            {
+              "name": "South Dakota",
+              "code": "SD",
+              "resident": 9,
+              "service_provider": 0,
+              "total": 9
+            },
+            {
+              "name": "Tennessee",
+              "code": "TN",
+              "resident": 66,
+              "service_provider": 0,
+              "total": 66
+            },
+            {
+              "name": "Texas",
+              "code": "TX",
+              "resident": 96,
+              "service_provider": 0,
+              "total": 96
+            },
+            {
+              "name": "Utah",
+              "code": "UT",
+              "resident": 5,
+              "service_provider": 0,
+              "total": 5
+            },
+            {
+              "name": "Vermont",
+              "code": "VT",
+              "resident": null,
+              "service_provider": 0,
+              "total": null
+            },
+            {
+              "name": "Virginia",
+              "code": "VA",
+              "resident": 35,
+              "service_provider": 0,
+              "total": 35
+            },
+            {
+              "name": "Washington",
+              "code": "WA",
+              "resident": 9,
+              "service_provider": 0,
+              "total": 9
+            },
+            {
+              "name": "West Virginia",
+              "code": "WV",
+              "resident": 25,
+              "service_provider": 0,
+              "total": 25
+            },
+            {
+              "name": "Wisconsin",
+              "code": "WI",
+              "resident": 34,
+              "service_provider": 37,
+              "total": 71
+            },
+            {
+              "name": "Wyoming",
+              "code": "WY",
+              "resident": 6,
+              "service_provider": 0,
+              "total": 6
+            }
+          ],
+          "partners": [
+            "Georgia",
+            "Oklahoma",
+            "Maryland",
+            "Washington",
+            "Wisconsin"
+          ],
+          "partner_label": "Project partner states",
+          "colors": {
+            "surface": "#ffffff",
+            "ink": "#1a1a1a",
+            "ink_secondary": "#595959",
+            "state_fill": "#f0efec",
+            "state_edge": "#c3c2b7",
+            "highlight_fill": "#f1dde0",
+            "highlight_edge": "#a53844"
+          },
+          "sizes": {
+            "figure_width_pt": 460.8,
+            "max_pt": 34,
+            "small_pt": 4.5,
+            "top": 96,
+            "legend_values": [
+              10,
+              50,
+              100
+            ]
+          },
+          "labels": {
+            "callouts": {
+              "VT": [
+                -10,
+                16
+              ],
+              "NH": [
+                4,
+                22
+              ],
+              "MA": [
+                26,
+                4
+              ],
+              "RI": [
+                24,
+                -5
+              ],
+              "CT": [
+                22,
+                -14
+              ],
+              "NJ": [
+                20,
+                -4
+              ],
+              "DE": [
+                20,
+                -10
+              ],
+              "MD": [
+                26,
+                -18
+              ],
+              "DC": [
+                16,
+                -24
+              ]
+            },
+            "place": {
+              "SC": "below",
+              "VA": "right",
+              "NC": "right",
+              "KY": "left",
+              "TN": "left"
+            }
+          }
+        },
+        "id": "responses-by-state",
+        "section": "overview",
+        "title": "Approximate location of respondents by state",
+        "image": "content/images/charts/responses-by-state.png",
+        "alt": "Map of the United States with circles on each state, sized by the number of responses, black for residents and gold for service providers; most responses are from Texas.",
+        "caption": "",
+        "table": {
+          "columns": [
+            "State",
+            "Residents",
+            "Service providers"
+          ],
+          "rows": [
+            [
+              "Texas",
+              "96",
+              "<5"
+            ],
+            [
+              "North Carolina",
+              "83",
+              "<5"
+            ],
+            [
+              "Pennsylvania",
+              "72",
+              "<5"
+            ],
+            [
+              "Wisconsin",
+              "34",
+              "37"
+            ],
+            [
+              "Ohio",
+              "70",
+              "<5"
+            ],
+            [
+              "Tennessee",
+              "66",
+              "<5"
+            ],
+            [
+              "Georgia",
+              "55",
+              "<5"
+            ],
+            [
+              "Missouri",
+              "51",
+              "<5"
+            ],
+            [
+              "Kentucky",
+              "47",
+              "<5"
+            ],
+            [
+              "California",
+              "42",
+              "<5"
+            ],
+            [
+              "All other states",
+              "699",
+              "5"
+            ]
+          ]
+        },
+        "wide": true
+      },
+      {
+        "id": "resident-community-type",
+        "section": "overview",
+        "title": "Type of community residents live in",
+        "image": "content/images/charts/resident-community-type.png",
+        "alt": "Bar chart of type of community residents live in. Highest: Rural area or countryside (50%).",
+        "caption": "Share of residents who answered (n = 1,302).",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Rural area or countryside",
+              "50%",
+              647
+            ],
+            [
+              "Small town",
+              "27%",
+              353
+            ],
+            [
+              "Suburban area",
+              "15%",
+              201
+            ],
+            [
+              "Urban or city area",
+              "8%",
+              101
+            ]
+          ]
+        }
+      },
+      {
+        "id": "provider-organization-type",
+        "section": "overview",
+        "title": "Type of organization (service providers)",
+        "image": "content/images/charts/provider-organization-type.png",
+        "alt": "Bar chart of type of organization (service providers). Highest: Public transit agency (31%).",
+        "caption": "Share of service providers who answered (n = 42).",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Public transit agency",
+              "31%",
+              13
+            ],
+            [
+              "County aging/disability service",
+              "21%",
+              9
+            ],
+            [
+              "Nonprofit/community organization",
+              "19%",
+              8
+            ],
+            [
+              "Other",
+              "29%",
+              12
+            ]
+          ]
+        }
+      },
+      {
+        "id": "resident-trip-difficulty",
+        "section": "needs",
+        "title": "How often residents have difficulty getting where they need to go",
+        "image": "content/images/charts/resident-trip-difficulty.png",
+        "alt": "Bar chart of how often residents have difficulty getting where they need to go. Highest: Never (37%).",
+        "caption": "Share of residents who answered (n = 994).",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Never",
+              "37%",
+              372
+            ],
+            [
+              "Rarely",
+              "32%",
+              316
+            ],
+            [
+              "Sometimes",
+              "21%",
+              208
+            ],
+            [
+              "Often",
+              "7%",
+              71
+            ],
+            [
+              "Very often",
+              "3%",
+              27
+            ]
+          ]
+        }
+      },
+      {
+        "id": "resident-difficult-trips",
+        "section": "needs",
+        "title": "Trips that are most difficult",
+        "image": "content/images/charts/resident-difficult-trips.png",
+        "alt": "Bar chart of trips that are most difficult. Highest: Medical appointments (36%).",
+        "caption": "Share of residents who answered (n = 1,003). More than one answer was allowed, so shares add up to more than 100%. 38% chose \"None of above\" (not shown).",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Medical appointments",
+              "36%",
+              360
+            ],
+            [
+              "Grocery/pharmacy",
+              "32%",
+              316
+            ],
+            [
+              "Work",
+              "19%",
+              195
+            ],
+            [
+              "Social/religious/community activities",
+              "12%",
+              124
+            ],
+            [
+              "Government/social services",
+              "7%",
+              66
+            ],
+            [
+              "School/education",
+              "6%",
+              62
+            ],
+            [
+              "Connecting to bus/transit",
+              "5%",
+              48
+            ],
+            [
+              "Tribal/community services",
+              "2%",
+              23
+            ]
+          ]
+        }
+      },
+      {
+        "id": "resident-difficulty-reasons",
+        "section": "needs",
+        "title": "Main reasons these trips are difficult",
+        "image": "content/images/charts/resident-difficulty-reasons.png",
+        "alt": "Bar chart of main reasons these trips are difficult. Highest: Cost (48%).",
+        "caption": "Share of residents who answered (n = 622). More than one answer was allowed, so shares add up to more than 100%.",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Cost",
+              "48%",
+              299
+            ],
+            [
+              "No public transportation nearby",
+              "36%",
+              225
+            ],
+            [
+              "Trip is too far",
+              "36%",
+              222
+            ],
+            [
+              "Weather/snow/ice",
+              "18%",
+              110
+            ],
+            [
+              "Service does not run when needed",
+              "16%",
+              99
+            ],
+            [
+              "Need to schedule too far in advance",
+              "14%",
+              89
+            ],
+            [
+              "Lack of sidewalks or a safe pickup area",
+              "9%",
+              59
+            ],
+            [
+              "Need physical assistance",
+              "9%",
+              55
+            ],
+            [
+              "No smartphone or internet access",
+              "5%",
+              32
+            ],
+            [
+              "Need a caregiver to help arrange the trip",
+              "5%",
+              32
+            ]
+          ]
+        }
+      },
+      {
+        "id": "resident-av-likelihood",
+        "section": "willingness",
+        "title": "Likelihood of using a rural AV service",
+        "image": "content/images/charts/resident-av-likelihood.png",
+        "alt": "Bar chart of likelihood of using a rural av service. Highest: Likely (28%).",
+        "caption": "Share of residents who answered (n = 998).",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Very unlikely",
+              "20%",
+              195
+            ],
+            [
+              "Unlikely",
+              "10%",
+              104
+            ],
+            [
+              "Neither likely nor unlikely",
+              "26%",
+              255
+            ],
+            [
+              "Likely",
+              "28%",
+              278
+            ],
+            [
+              "Very likely",
+              "17%",
+              166
+            ]
+          ]
+        }
+      },
+      {
+        "id": "resident-feature-importance",
+        "section": "expectations",
+        "title": "AV service features rated very important or essential",
+        "image": "content/images/charts/resident-feature-importance.png",
+        "alt": "Bar chart of av service features rated very important or essential. Highest: Reliable pickup time (47%).",
+        "caption": "Share of residents who answered (n = 999–1,006). Each item was rated separately; n varies slightly by item.",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Reliable pickup time",
+              "47%",
+              474
+            ],
+            [
+              "Clear arrival and destination announcements",
+              "38%",
+              379
+            ],
+            [
+              "Same-day rides",
+              "36%",
+              358
+            ],
+            [
+              "Pre-scheduled rides",
+              "34%",
+              344
+            ],
+            [
+              "Smartphone app booking",
+              "32%",
+              318
+            ],
+            [
+              "Emergency help button",
+              "31%",
+              313
+            ],
+            [
+              "Door-to-door service",
+              "29%",
+              293
+            ],
+            [
+              "Common pickup points",
+              "27%",
+              268
+            ],
+            [
+              "Human support during the ride",
+              "26%",
+              258
+            ],
+            [
+              "Phone-based booking",
+              "25%",
+              251
+            ],
+            [
+              "Wheelchair-accessible vehicles",
+              "21%",
+              213
+            ],
+            [
+              "Caregiver booking",
+              "20%",
+              197
+            ]
+          ]
+        }
+      },
+      {
+        "id": "resident-willing-conditions",
+        "section": "willingness",
+        "title": "Willing or very willing to ride an AV, by condition",
+        "image": "content/images/charts/resident-willing-conditions.png",
+        "alt": "Bar chart of willing or very willing to ride an av, by condition. Highest: With a trained operator in the vehicle (55%).",
+        "caption": "Share of residents who answered (n = 997–1,009). Each item was rated separately; n varies slightly by item.",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "With a trained operator in the vehicle",
+              "55%",
+              555
+            ],
+            [
+              "As a private ride",
+              "48%",
+              475
+            ],
+            [
+              "As a shared ride with other passengers",
+              "36%",
+              358
+            ],
+            [
+              "With no driver, but an emergency call button",
+              "35%",
+              351
+            ],
+            [
+              "With no driver, but live remote support",
+              "33%",
+              332
+            ],
+            [
+              "With no driver or live support",
+              "23%",
+              236
+            ]
+          ]
+        }
+      },
+      {
+        "id": "resident-comfort",
+        "section": "expectations",
+        "title": "What would make riding an AV more comfortable",
+        "image": "content/images/charts/resident-comfort.png",
+        "alt": "Bar chart of what would make riding an av more comfortable. Highest: Human operator onboard (52%).",
+        "caption": "Share of residents who answered (n = 1,000). More than one answer was allowed, so shares add up to more than 100%.",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Human operator onboard",
+              "52%",
+              522
+            ],
+            [
+              "Free trial ride or several free trial rides",
+              "40%",
+              397
+            ],
+            [
+              "Ability to call by phone",
+              "32%",
+              325
+            ],
+            [
+              "Clear explanation of safety testing",
+              "28%",
+              277
+            ],
+            [
+              "Remote operator available immediately",
+              "22%",
+              219
+            ],
+            [
+              "Training/orientation before first ride",
+              "19%",
+              193
+            ],
+            [
+              "Caregiver tracking/notifications",
+              "13%",
+              128
+            ],
+            [
+              "Local organization endorses it",
+              "8%",
+              81
+            ],
+            [
+              "Wheelchair/mobility device support",
+              "7%",
+              71
+            ]
+          ]
+        }
+      },
+      {
+        "id": "resident-concerns",
+        "section": "concerns",
+        "title": "Very or extremely concerned about each issue",
+        "image": "content/images/charts/resident-concerns.png",
+        "alt": "Bar chart of very or extremely concerned about each issue. Highest: Winter weather operation (59%).",
+        "caption": "Share of residents who answered (n = 1,006–1,011). Each item was rated separately; n varies slightly by item.",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Winter weather operation",
+              "59%",
+              590
+            ],
+            [
+              "Vehicle safety",
+              "57%",
+              577
+            ],
+            [
+              "Getting stranded",
+              "57%",
+              571
+            ],
+            [
+              "Riding without a driver",
+              "56%",
+              566
+            ],
+            [
+              "Not knowing how to get help",
+              "55%",
+              553
+            ],
+            [
+              "Cybersecurity/hacking",
+              "50%",
+              505
+            ],
+            [
+              "Vehicle not finding the correct pickup/drop-off location",
+              "50%",
+              501
+            ],
+            [
+              "Data sharing",
+              "48%",
+              480
+            ],
+            [
+              "Sharing a ride with strangers",
+              "47%",
+              471
+            ],
+            [
+              "Privacy/cameras",
+              "43%",
+              439
+            ]
+          ]
+        }
+      },
+      {
+        "id": "provider-challenges",
+        "section": "needs",
+        "title": "Biggest service delivery challenges",
+        "image": "content/images/charts/provider-challenges.png",
+        "alt": "Bar chart of biggest service delivery challenges. Highest: Rising operating cost (68%).",
+        "caption": "Share of service providers who answered (n = 41). More than one answer was allowed, so shares add up to more than 100%.",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Rising operating cost",
+              "68%",
+              28
+            ],
+            [
+              "Driver recruitment",
+              "56%",
+              23
+            ],
+            [
+              "Funding uncertainty",
+              "54%",
+              22
+            ],
+            [
+              "Same-day trip requests",
+              "37%",
+              15
+            ],
+            [
+              "Volunteer availability",
+              "32%",
+              13
+            ],
+            [
+              "Long rural trip distances",
+              "27%",
+              11
+            ],
+            [
+              "Driver retention",
+              "20%",
+              8
+            ],
+            [
+              "Insurance/liability",
+              "20%",
+              8
+            ],
+            [
+              "Scheduling complexity",
+              "17%",
+              7
+            ],
+            [
+              "Low-density demand",
+              "17%",
+              7
+            ],
+            [
+              "Winter weather",
+              "12%",
+              5
+            ]
+          ]
+        }
+      },
+      {
+        "id": "provider-av-help",
+        "section": "willingness",
+        "title": "Where AVs could help moderately or very much",
+        "image": "content/images/charts/provider-av-help.png",
+        "alt": "Bar chart of where avs could help moderately or very much. Highest: Driver shortage (61%).",
+        "caption": "Share of service providers who answered (n = 41). Each item was rated separately; n varies slightly by item.",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Driver shortage",
+              "61%",
+              25
+            ],
+            [
+              "Expanding service hours",
+              "61%",
+              25
+            ],
+            [
+              "Serving low-density areas",
+              "49%",
+              20
+            ],
+            [
+              "Reducing operating cost",
+              "46%",
+              19
+            ],
+            [
+              "Supporting longer regional trips",
+              "41%",
+              17
+            ],
+            [
+              "Improving reliability",
+              "39%",
+              16
+            ],
+            [
+              "Improving accessibility",
+              "39%",
+              16
+            ],
+            [
+              "Reducing wait times",
+              "32%",
+              13
+            ],
+            [
+              "Reducing cancelled/unserved trips",
+              "32%",
+              13
+            ]
+          ]
+        }
+      },
+      {
+        "id": "provider-pilot-requirements",
+        "section": "expectations",
+        "title": "Required before considering an AV pilot",
+        "image": "content/images/charts/provider-pilot-requirements.png",
+        "alt": "Bar chart of required before considering an av pilot. Highest: Funding support (93%).",
+        "caption": "Share of service providers who answered (n = 41). More than one answer was allowed, so shares add up to more than 100%.",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Funding support",
+              "93%",
+              38
+            ],
+            [
+              "Proven safety record",
+              "88%",
+              36
+            ],
+            [
+              "Clear liability framework",
+              "80%",
+              33
+            ],
+            [
+              "Human support for riders",
+              "76%",
+              31
+            ],
+            [
+              "Accessible vehicle design",
+              "73%",
+              30
+            ],
+            [
+              "Emergency protocols",
+              "68%",
+              28
+            ],
+            [
+              "Community education",
+              "63%",
+              26
+            ],
+            [
+              "Staff training",
+              "61%",
+              25
+            ],
+            [
+              "Maintenance plan",
+              "54%",
+              22
+            ],
+            [
+              "Data-sharing agreement",
+              "41%",
+              17
+            ],
+            [
+              "Integration with existing scheduling software",
+              "32%",
+              13
+            ]
+          ]
+        }
+      },
+      {
+        "id": "provider-integration",
+        "section": "expectations",
+        "title": "Should AVs supplement, replace, or integrate with existing service?",
+        "image": "content/images/charts/provider-integration.png",
+        "alt": "Bar chart of should avs supplement, replace, or integrate with existing service?. Highest: Integrate with current services (40%).",
+        "caption": "Share of service providers who answered (n = 42).",
+        "table": {
+          "columns": [
+            "Answer",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Integrate with current services",
+              "40%",
+              17
+            ],
+            [
+              "Supplement only",
+              "24%",
+              10
+            ],
+            [
+              "Not sure",
+              "19%",
+              8
+            ],
+            [
+              "Other",
+              "17%",
+              7
+            ]
+          ]
+        }
+      },
+      {
+        "id": "compare-trip-types",
+        "section": "needs",
+        "title": "Trip types: hardest for residents vs. biggest burden for providers",
+        "image": "content/images/charts/compare-trip-types.png",
+        "alt": "Paired bar chart comparing residents and service providers: trip types: hardest for residents vs. biggest burden for providers.",
+        "caption": "Residents: share naming it a most difficult trip. Providers: share naming it a trip type with the greatest operational burden.",
+        "table": {
+          "columns": [
+            "Topic",
+            "Residents",
+            "Service providers"
+          ],
+          "rows": [
+            [
+              "Medical",
+              "36%",
+              "32%"
+            ],
+            [
+              "Grocery / pharmacy",
+              "32%",
+              "16%"
+            ],
+            [
+              "Work / employment",
+              "19%",
+              "14%"
+            ],
+            [
+              "School",
+              "6%",
+              "14%"
+            ],
+            [
+              "Social / government services",
+              "7%",
+              "16%"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "compare-concerns",
+        "section": "concerns",
+        "title": "Concerns about AV service",
+        "image": "content/images/charts/compare-concerns.png",
+        "alt": "Paired bar chart comparing residents and service providers: concerns about av service.",
+        "caption": "Residents: share very or extremely concerned. Providers: share listing it among their top five concerns. The two questions were asked differently, so compare the ranking, not the exact percentages.",
+        "table": {
+          "columns": [
+            "Topic",
+            "Residents",
+            "Service providers"
+          ],
+          "rows": [
+            [
+              "Safety",
+              "57%",
+              "90%"
+            ],
+            [
+              "Winter weather",
+              "59%",
+              "34%"
+            ],
+            [
+              "Cybersecurity",
+              "50%",
+              "<5"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "compare-service-model",
+        "section": "expectations",
+        "title": "Most useful (residents) vs. most feasible (providers) service model",
+        "image": "content/images/charts/compare-service-model.png",
+        "alt": "Paired bar chart comparing residents and service providers: most useful (residents) vs. most feasible (providers) service model.",
+        "caption": "Share of each group choosing that model.",
+        "table": {
+          "columns": [
+            "Topic",
+            "Residents",
+            "Service providers"
+          ],
+          "rows": [
+            [
+              "On-demand door-to-door",
+              "21%",
+              "20%"
+            ],
+            [
+              "Shuttle / fixed route",
+              "10%",
+              "<5"
+            ],
+            [
+              "Linked to existing transit",
+              "3%",
+              "<5"
+            ],
+            [
+              "Not sure",
+              "30%",
+              "62%"
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -6,27 +6,27 @@
       "role": "Lead",
       "people": [
         "Dr. Xiaowei Shi, Associate Program Manager",
-        "Narayan Rai, Research Assistant"
+        "Yang Li, Research Scientist"
       ],
-      "email": ["tomshi@uwm.edu", "nrai@uwm.edu"]
+      "email": ["tomshi@uwm.edu", "yangli22@uwm.edu"]
     },
     {
       "institution": "UW–Madison",
       "role": "Supporting",
       "people": ["Xiaopeng Li, PhD, Professor"],
-      "email": "xli@wisc.edu"
+      "email": "xli2485@wisc.edu"
     },
     {
       "institution": "University of Georgia",
       "role": "Supporting",
-      "people": ["[Add contact]"],
-      "email": ""
+      "people": ["Hangdong Yao, PhD, Assistant Professor"],
+      "email": "Handong.Yao@uga.edu"
     },
     {
       "institution": "Oklahoma State University",
       "role": "Supporting",
-      "people": ["[Add contact]"],
-      "email": ""
+      "people": ["Joshua Li, PhD, Research Scientist"],
+      "email": "qiang.li@okstate.edu"
     }
   ]
 }

@@ -1,0 +1,8 @@
+# Response from the survey takers
+/content/response/
+
+# Notes to the developer
+developer.md
+
+# cache
+/py/__pycache__/

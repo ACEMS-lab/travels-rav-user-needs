@@ -6,15 +6,20 @@
     "subtitle": "",
     "logo": "content/images/logo/TRAVELS_logo.svg",
     "url": "https://travels.project.wiscweb.wisc.edu",
-    "newTab": false
+    "newTab": false,
+    "partnerLogo": {
+      "src": "content/images/logo/uwm-secondary-logomark-light-trimmed.png",
+      "alt": "University of Wisconsin–Milwaukee",
+      "href": "https://uwm.edu",
+      "newTab": true
+    }
   },
 
   "nav": [
     { "label": "About",    "target": "about" },
-    { "label": "Services", "target": "services" },
-    { "label": "Progress", "target": "progress" },
-    { "label": "Survey",   "target": "survey" },
     { "label": "Results",  "target": "results" },
+    { "label": "Survey",   "target": "survey" },
+    { "label": "Progress", "target": "progress" },
     { "label": "Team",     "target": "team" }
   ],
 
@@ -25,7 +30,8 @@
     "lead": "What do rural residents, seniors, and people with disabilities need from autonomous vehicles? This task, led by UW–Milwaukee, surveys those needs and forecasts demand for rural AV services.",
     "buttons": [
       { "label": "Take the survey", "href": "#survey", "style": "primary" },
-      { "label": "Main TRAVELS website ↗", "href": "https://travels.project.wiscweb.wisc.edu", "style": "ghost" }
+      { "label": "Survey results", "href": "survey-results.html", "style": "ghost" },
+      { "label": "Main TRAVELS website", "href": "https://travels.project.wiscweb.wisc.edu", "style": "ghost" }
     ]
   },
 

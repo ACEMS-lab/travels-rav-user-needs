@@ -1,0 +1,185 @@
+"""
+test_analyze_survey.py  -  checks the counting and small-group rules on made-up data.
+
+Run from the project root:   python -m py.test_analyze_survey
+(also works with pytest). No real responses are read.
+"""
+import json
+import tempfile
+from pathlib import Path
+
+import pandas as pd
+
+from py.analyze_survey import (compare_rows, completion_minutes, count_grid, count_multi, count_single, eligible_residents,
+                               grid_columns, item_label, make_simple, make_states, round_down_label, SETTINGS,
+                               state_map_counts, summary_counts,
+                               suppress, write_page_json)
+from py.generate_animation import merge
+
+
+def dummy_residents():
+    # Same column names and answer formats as the Qualtrics export, invented values
+    return pd.DataFrame({
+        "Finished": ["True"] * 12,
+        "Status": ["IP Address"] * 12,
+        "E1": ["Yes"] * 11 + ["No"],
+        "E2b": [None] * 10 + ["No", None],
+        "Q4": ["Never"] * 6 + ["Often"] * 3 + ["Very often"] * 2 + [None],
+        "Q5": ["Medical appointments,Work"] * 6 + ["Work"] * 4 + ["None of above", None],
+        "Q10_1": ["Essential"] * 7 + ["Not important"] * 5,
+        "Q10_2": ["Very important"] * 3 + ["Slightly important"] * 9,
+        "Q10_10": ["Essential"] * 12,
+        "Q5_9_TEXT": ["free text"] * 12,
+    })
+
+
+def test_eligibility_drops_minors_and_unknown_proxies():
+    kept = eligible_residents(dummy_residents(), {"adults_only": True, "drop_unknown_proxy": True})
+    assert len(kept) == 10
+
+
+def test_single_keeps_order_and_counts_answered_only():
+    r = count_single(dummy_residents()["Q4"], order=["Never", "Rarely", "Often", "Very often"])
+    assert r["n"] == 11
+    assert [x["label"] for x in r["rows"]] == ["Never", "Often", "Very often"]
+
+
+def test_single_small_answers_merge_into_other_until_safe():
+    r = count_single(dummy_residents()["Q4"], order=["Never", "Often", "Very often"])
+    safe = suppress(r, "single", min_cell=5)
+    # "Very often" (2) is too small; "Other" would still be 2, so "Often" (3) joins it -> Other = 5
+    assert [(x["label"], x["count"]) for x in safe["rows"]] == [("Never", 6), ("Other", 5)]
+    assert safe["hidden"] == 2
+
+
+def test_single_hides_other_that_cannot_reach_threshold():
+    r = {"n": 3, "rows": [{"label": "A", "count": 2, "n": 3}, {"label": "B", "count": 1, "n": 3}]}
+    assert suppress(r, "single", min_cell=5)["rows"] == []
+
+
+def test_multi_splits_commas_and_excludes():
+    r = count_multi(dummy_residents()["Q5"], exclude=["None of above"])
+    assert r["n"] == 11
+    assert {x["label"]: x["count"] for x in r["rows"]} == {"Work": 10, "Medical appointments": 6}
+    assert r["excluded"] == {"None of above": 1}
+
+
+def test_multi_hides_small_options():
+    r = {"n": 20, "rows": [{"label": "A", "count": 9, "n": 20}, {"label": "B", "count": 4, "n": 20}]}
+    safe = suppress(r, "multi", min_cell=5)
+    assert [x["label"] for x in safe["rows"]] == ["A"] and safe["hidden"] == 1
+
+
+def test_grid_columns_numeric_order_and_labels():
+    df = dummy_residents()
+    assert grid_columns(df, "Q10_") == ["Q10_1", "Q10_2", "Q10_10"]
+    book = {"Q10_1": "How important ... the following? - Phone-based booking"}
+    assert item_label("Q10_1", book) == "Phone-based booking"
+    r = count_grid(df, "Q10_", ["Very important", "Essential"], book)
+    assert [x["count"] for x in r["rows"]] == [7, 3, 12]
+
+
+def test_compare_marks_small_side():
+    res = {"n": 100, "rows": [{"label": "Medical appointments", "count": 40, "n": 100}]}
+    sp = {"n": 20, "rows": [{"label": "Medical", "count": 3, "n": 20}]}
+    row = compare_rows(res, sp, [["Medical", "Medical appointments", "Medical"]], min_cell=5)[0]
+    assert row["resident"]["pct"] == 40.0
+    assert row["service_provider"]["pct"] is None and row["service_provider"]["count"] is None
+
+
+def test_published_figure_has_no_free_text_or_small_counts():
+    with tempfile.TemporaryDirectory() as tmp:
+        cfg = dict(SETTINGS, min_n=5)
+        cfg["paths"] = dict(SETTINGS["paths"])
+        spec = {"id": "test-q5", "section": "residents", "kind": "multi", "survey": "resident",
+                "column": "Q5", "title": "Test", "exclude": ["None of above"]}
+        fig = make_simple(spec, {"resident": dummy_residents()}, {}, cfg, Path(tmp))
+        text = json.dumps(fig)
+        assert "free text" not in text
+        assert all(row[2] >= 5 for row in fig["table"]["rows"])
+        assert (Path(tmp) / "test-q5.png").exists()
+
+
+def test_completion_minutes_from_start_and_end():
+    df = pd.DataFrame({"StartDate": ["2026-09-01 10:00:00", "2026-09-01 10:00:00", "2026-09-01 10:00:00", "bad"],
+                       "EndDate":   ["2026-09-01 10:06:00", "2026-09-01 10:12:00", "2026-09-01 12:00:00", "2026-09-01 10:05:00"]})
+    t = completion_minutes(df)
+    assert t["n"] == 3                       # the unreadable date is skipped
+    assert (t["min"], t["median"], t["max"]) == (6.0, 12.0, 120.0)
+    assert completion_minutes(pd.DataFrame({"x": [1]})) is None
+
+
+def dummy_locations(points):
+    """Made-up responses at (lat, lon, how many) points. The odd decimals make leaks easy to search for."""
+    rows = [(lat + i * 0.0001, lon) for lat, lon, n in points for i in range(n)]
+    return pd.DataFrame({"Finished": ["True"] * len(rows), "Status": ["IP Address"] * len(rows),
+                         "LocationLatitude": [r[0] for r in rows], "LocationLongitude": [r[1] for r in rows]})
+
+
+def test_state_map_counts_hide_small_counts_and_unsafe_totals():
+    results = {
+        "resident": {"rows": [{"label": "Texas", "count": 12}, {"label": "Ohio", "count": 3},
+                              {"label": "Iowa", "count": 3}, {"label": "Utah", "count": 2},
+                              {"label": "Wisconsin", "count": 6}]},
+        "service_provider": {"rows": [{"label": "Texas", "count": 2}, {"label": "Iowa", "count": 3},
+                                      {"label": "Utah", "count": 2}, {"label": "Wisconsin", "count": 7}]},
+    }
+    rows = {r["name"]: r for r in state_map_counts(results, ["resident", "service_provider"], 5)}
+    assert len(rows) == 51 and rows["Texas"]["code"] == "TX"
+    assert (rows["Wisconsin"]["resident"], rows["Wisconsin"]["service_provider"], rows["Wisconsin"]["total"]) == (6, 7, 13)
+    # one side hidden: the total would give it back (14 - 12 = 2), so it is hidden too
+    assert (rows["Texas"]["resident"], rows["Texas"]["service_provider"], rows["Texas"]["total"]) == (12, None, None)
+    assert (rows["Ohio"]["resident"], rows["Ohio"]["service_provider"], rows["Ohio"]["total"]) == (None, 0, None)
+    # both sides hidden: the total is shown only if it reaches 5 itself
+    assert rows["Iowa"]["total"] == 6 and rows["Utah"]["total"] is None
+    assert (rows["Maine"]["resident"], rows["Maine"]["total"]) == (0, 0)
+
+
+def test_state_map_figure_has_no_coordinates_or_small_counts():
+    frames = {"resident": dummy_locations([(30.2671, -97.7431, 12), (39.9612, -82.9988, 3), (43.0731, -89.4012, 6)]),
+              "service_provider": dummy_locations([(43.0389, -87.9065, 7), (30.2671, -97.7431, 2)])}
+    with tempfile.TemporaryDirectory() as tmp:
+        cfg = merge(SETTINGS, {"paths": {"map_shapes": str(Path(tmp) / "us-states-svg.json")}})
+        spec = {"id": "test-states", "section": "respondents", "kind": "states", "title": "Test"}
+        fig = make_states(spec, frames, {"lat": "LocationLatitude", "lon": "LocationLongitude"}, cfg, Path(tmp))
+        text = json.dumps(fig)
+        shapes = (Path(tmp) / "us-states-svg.json").read_text(encoding="utf-8")
+        assert (Path(tmp) / "test-states.png").exists()
+    for leak in ("30.267", "-97.743", "39.961", "43.073", "43.038", "Latitude", "Longitude"):
+        assert leak not in text and leak not in shapes
+    states = {s["name"]: s for s in fig["map"]["states"]}
+    assert (states["Texas"]["resident"], states["Texas"]["service_provider"]) == (12, None)
+    assert states["Ohio"]["resident"] is None and states["Wisconsin"]["service_provider"] == 7
+    shown = [s[g] for s in fig["map"]["states"] for g in ("resident", "service_provider", "total")]
+    assert all(v is None or v == 0 or v >= 5 for v in shown)
+    assert len(json.loads(shapes)["states"]) == 51
+
+
+def test_states_label_rounds_down_to_five():
+    assert [round_down_label(n) for n in (43, 38, 40, 5, 4, 0)] == ["40+", "35+", "40+", "5+", "4", "0"]
+
+
+def test_summary_counts_states_people_and_skips_dc_and_puerto_rico():
+    # Austin TX, Columbus OH, Madison WI, Washington DC, San Juan PR (invented responses)
+    frames = {"resident": dummy_locations([(30.2671, -97.7431, 3), (39.9612, -82.9988, 1), (38.8951, -77.0364, 2),
+                                           (18.4655, -66.1057, 1)]),
+              "service_provider": dummy_locations([(43.0731, -89.4012, 2)])}
+    s = summary_counts(frames, {"lat": "LocationLatitude", "lon": "LocationLongitude"}, SETTINGS)
+    assert s == {"residents": 7, "providers": 2, "states": 3, "states_label": "3"}
+
+
+def test_page_json_keeps_hand_written_text():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "page.json"
+        path.write_text(json.dumps({"title": "Kept", "generated": {"old": 1}}), encoding="utf-8")
+        write_page_json(path, {"figures": []})
+        page = json.loads(path.read_text(encoding="utf-8"))
+        assert page == {"title": "Kept", "generated": {"figures": []}}
+
+
+if __name__ == "__main__":
+    tests = [f for name, f in sorted(globals().items()) if name.startswith("test_")]
+    for t in tests:
+        t()
+        print(f"ok  {t.__name__}")
+    print(f"{len(tests)} tests passed")

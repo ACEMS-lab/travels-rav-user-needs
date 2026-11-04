@@ -1,12 +1,12 @@
 {
   "title": "About this task",
   "paragraphs": [
-    "Task 1.1 assesses user needs, mobility gaps, and potential demand for Rural Autonomous Vehicle (RAV) passenger transportation services in rural and tribal communities. It looks at both the people who would ride and the organizations that operate, manage, or coordinate rural mobility services.",
-    "University of Wisconsin-Milwaukee leads the task, with the University of Wisconsin-Madison, the University of Georgia, and Oklahoma State University supporting. The work builds on UWM's senior mobility transportation needs survey for WisDOT, which covered more than 70 counties, 13 transit agencies, and 83 service providers."
+    "This study assesses user needs, mobility gaps, and potential demand for Rural Autonomous Vehicle (RAV) passenger transportation services in rural and tribal communities. It looks at both the people who would ride and the organizations that operate, manage, or coordinate rural mobility services.",
+    "The University of Wisconsin-Milwaukee leads this work together with partner universities and organizations across the TRAVELS program. It builds on UWM's [senior mobility transportation needs survey for WisDOT](https://uwm.edu/ipit/projects/understanding-mobility-needs-for-older-adults-in-wisconsin/) and [Wisconsin Non-Driver Transportation Behavior Study](https://uwm.edu/ipit/projects/wisconsin-non-driver-transportation-behavior-study/), which covered more than 70 counties, 13 transit agencies, and 83 service providers."
   ],
   "tasks": [
     {
-      "title": "1. User needs and expectations study",
+      "title": "1. User needs and expectations",
       "text": "Surveys, interviews, and focus groups with rural and tribal residents, caregivers, and service providers about travel needs, access barriers, and comfort with AV services."
     },
     {
@@ -17,5 +17,26 @@
       "title": "3. Demand forecasting",
       "text": "Modeling potential demand for RAV services using the survey results, demographic trends, and economic and infrastructure conditions."
     }
-  ]
+  ],
+  "services": {
+    "intro": "The needs we study map onto four proposed rural AV services.",
+    "items": [
+      {
+        "name": "DIRECT",
+        "text": "Digital infrastructure and road enhancement for connected transportation."
+      },
+      {
+        "name": "HONR-AV",
+        "text": "Healthcare and on-demand rapid autonomous vehicles."
+      },
+      {
+        "name": "CREAT",
+        "text": "Cross-jurisdiction rural economic autonomous transit."
+      },
+      {
+        "name": "TEAS",
+        "text": "Tourist and event autonomous shuttles."
+      }
+    ]
+  }
 }
