@@ -2,13 +2,14 @@
   "title": "Team and contact",
   "groups": [
     {
-      "institution": "University of Wisconsin–Milwaukee",
+      "institution": "University of Wisconsin-Milwaukee",
       "people": [
         {
           "name": "Xiaowei (Tom) Shi, PhD",
           "title": [
-            "Assistant Professor",
             "Associate Program Manager",
+            "Director of ACEMS",
+            "Asst. Professor",
             "CEE, UWM"
           ],
           "email": "tomshi@uwm.edu",

@@ -8,9 +8,9 @@
     "url": "https://travels.project.wiscweb.wisc.edu",
     "newTab": false,
     "partnerLogo": {
-      "src": "content/images/logo/uwm-secondary-logomark-light-trimmed.png",
-      "alt": "University of Wisconsin–Milwaukee",
-      "href": "https://uwm.edu",
+      "src": "content/images/logo/ipit-secondary-horizontal-light-trimmed.png",
+      "alt": "UWM Institute for Physical Infrastructure & Transportation (IPIT)",
+      "href": "https://uwm.edu/ipit/",
       "newTab": true
     }
   },

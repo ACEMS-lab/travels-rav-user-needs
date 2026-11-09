@@ -195,11 +195,12 @@ function renderSurveys(cfg) {
       ).join("") +
     "</div>" +
     '<p id="surveyDescription" class="small survey-description"></p>' +
-    '<div id="surveyBox" class="survey-box" role="tabpanel" aria-live="polite"></div>' +
+    // "Open the survey in a new tab" sits above the embedded survey, so it is seen before scrolling past it
     '<div class="survey-fallback">' +
       '<span class="small">' + esc(cfg.fallbackText) + "</span> " +
       '<a id="surveyFallback" class="btn btn-ghost" href="#" target="_blank" rel="noopener">' +
-      esc(cfg.fallbackLinkLabel) + " ↗</a></div>";
+      esc(cfg.fallbackLinkLabel) + " ↗</a></div>" +
+    '<div id="surveyBox" class="survey-box" role="tabpanel" aria-live="polite"></div>';
 
   const surveyBox = document.getElementById("surveyBox");
   const fallback = document.getElementById("surveyFallback");

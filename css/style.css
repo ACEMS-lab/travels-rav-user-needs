@@ -168,7 +168,7 @@ p { margin: 0 0 1em; }
   color: var(--brand);
   cursor: pointer;
 }
-.survey-fallback { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.survey-fallback { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 12px; }   /* above the survey box */
 .survey-fallback .btn { padding: 8px 18px; }
 .survey-tab:hover { background: var(--accent-soft); }
 .survey-tab[aria-selected="true"] { background: var(--brand); color: #fff; box-shadow: inset 0 -4px 0 var(--accent); }   /* the active tab */
@@ -283,7 +283,10 @@ body[data-home] .hero-art { height: min(100%, 470px); }
 /* A "wide" figure (e.g. the state map) spans both columns; the image is capped so it is not too tall */
 .grid > .result.wide { grid-column: 1 / -1; }
 .result.wide img { max-width: 860px; margin: 0 auto; }
-.result img[hidden] { display: none; }   /* the PNG hidden once the interactive map is built */
+.result img[hidden] { display: none; }
+/* Charts, sections and menu links hidden by the group filter (js/survey-results.js). Needed because
+   rules such as ".site-nav a { display: block }" on phones would otherwise override "hidden". */
+#surveyResults [hidden], .site-nav a[hidden] { display: none !important; }   /* the PNG hidden once the interactive map is built */
 
 /* Interactive state map (js/state-map.js). Colors of states and circles come from survey_results.json. */
 .state-map { padding: 4px 16px 0; }

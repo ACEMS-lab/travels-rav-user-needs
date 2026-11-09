@@ -96,7 +96,7 @@
   ],
   "generated": {
     "updated": "2026-11-09",
-    "version": "20261109113418",
+    "version": "20261109162553",
     "filter": "Finished responses only. Not a random sample, so results do not represent all rural residents or providers.",
     "summary": {
       "residents": 1426,
@@ -655,7 +655,11 @@
         },
         "id": "responses-by-state",
         "section": "overview",
-        "title": "Survey Response from the US state",
+        "title": "Approximate location of respondents by state",
+        "groups": [
+          "resident",
+          "service_provider"
+        ],
         "image": "content/images/charts/responses-by-state.png",
         "alt": "Map of the United States with circles on each state, sized by the number of responses, black for residents and gold for service providers; most responses are from Texas.",
         "caption": "",
@@ -723,12 +727,20 @@
             ]
           ]
         },
-        "wide": true
+        "wide": true,
+        "views": [
+          "resident",
+          "service_provider",
+          "both"
+        ]
       },
       {
         "id": "resident-community-type",
         "section": "overview",
         "title": "Type of community residents live in",
+        "groups": [
+          "resident"
+        ],
         "image": "content/images/charts/resident-community-type.png",
         "alt": "Bar chart of type of community residents live in. Highest: Rural area or countryside (49%).",
         "caption": "Share of residents who answered (n = 1,413).",
@@ -760,12 +772,19 @@
               111
             ]
           ]
-        }
+        },
+        "views": [
+          "resident",
+          "both"
+        ]
       },
       {
         "id": "provider-organization-type",
         "section": "overview",
         "title": "Type of organization (service providers)",
+        "groups": [
+          "service_provider"
+        ],
         "image": "content/images/charts/provider-organization-type.png",
         "alt": "Bar chart of type of organization (service providers). Highest: Other (32%).",
         "caption": "Share of service providers who answered (n = 47).",
@@ -797,12 +816,19 @@
               15
             ]
           ]
-        }
+        },
+        "views": [
+          "service_provider",
+          "both"
+        ]
       },
       {
         "id": "resident-trip-difficulty",
         "section": "needs",
         "title": "How often residents have difficulty getting where they need to go",
+        "groups": [
+          "resident"
+        ],
         "image": "content/images/charts/resident-trip-difficulty.png",
         "alt": "Bar chart of how often residents have difficulty getting where they need to go. Highest: Never (38%).",
         "caption": "Share of residents who answered (n = 1,074).",
@@ -839,12 +865,19 @@
               32
             ]
           ]
-        }
+        },
+        "views": [
+          "resident",
+          "both"
+        ]
       },
       {
         "id": "resident-difficult-trips",
         "section": "needs",
         "title": "Trips that are most difficult",
+        "groups": [
+          "resident"
+        ],
         "image": "content/images/charts/resident-difficult-trips.png",
         "alt": "Bar chart of trips that are most difficult. Highest: Medical appointments (37%).",
         "caption": "Share of residents who answered (n = 1,085). More than one answer was allowed, so shares add up to more than 100%. 38% chose \"None of above\" (not shown).",
@@ -896,12 +929,19 @@
               26
             ]
           ]
-        }
+        },
+        "views": [
+          "resident",
+          "both"
+        ]
       },
       {
         "id": "resident-difficulty-reasons",
         "section": "needs",
         "title": "Main reasons these trips are difficult",
+        "groups": [
+          "resident"
+        ],
         "image": "content/images/charts/resident-difficulty-reasons.png",
         "alt": "Bar chart of main reasons these trips are difficult. Highest: Cost (49%).",
         "caption": "Share of residents who answered (n = 674). More than one answer was allowed, so shares add up to more than 100%.",
@@ -963,12 +1003,19 @@
               34
             ]
           ]
-        }
+        },
+        "views": [
+          "resident",
+          "both"
+        ]
       },
       {
         "id": "resident-av-likelihood",
         "section": "willingness",
         "title": "Likelihood of using a rural AV service",
+        "groups": [
+          "resident"
+        ],
         "image": "content/images/charts/resident-av-likelihood.png",
         "alt": "Bar chart of likelihood of using a rural av service. Highest: Likely (28%).",
         "caption": "Share of residents who answered (n = 1,080).",
@@ -1005,12 +1052,19 @@
               173
             ]
           ]
-        }
+        },
+        "views": [
+          "resident",
+          "both"
+        ]
       },
       {
         "id": "resident-feature-importance",
         "section": "expectations",
         "title": "AV service features rated very important or essential",
+        "groups": [
+          "resident"
+        ],
         "image": "content/images/charts/resident-feature-importance.png",
         "alt": "Bar chart of av service features rated very important or essential. Highest: Reliable pickup time (46%).",
         "caption": "Share of residents who answered (n = 1,080–1,088). Each item was rated separately; n varies slightly by item.",
@@ -1082,12 +1136,19 @@
               212
             ]
           ]
-        }
+        },
+        "views": [
+          "resident",
+          "both"
+        ]
       },
       {
         "id": "resident-willing-conditions",
         "section": "willingness",
         "title": "Willing or very willing to ride an AV, by condition",
+        "groups": [
+          "resident"
+        ],
         "image": "content/images/charts/resident-willing-conditions.png",
         "alt": "Bar chart of willing or very willing to ride an av, by condition. Highest: With a trained operator in the vehicle (55%).",
         "caption": "Share of residents who answered (n = 1,077–1,091). Each item was rated separately; n varies slightly by item.",
@@ -1129,12 +1190,19 @@
               263
             ]
           ]
-        }
+        },
+        "views": [
+          "resident",
+          "both"
+        ]
       },
       {
         "id": "resident-comfort",
         "section": "expectations",
         "title": "What would make riding an AV more comfortable",
+        "groups": [
+          "resident"
+        ],
         "image": "content/images/charts/resident-comfort.png",
         "alt": "Bar chart of what would make riding an av more comfortable. Highest: Human operator onboard (52%).",
         "caption": "Share of residents who answered (n = 1,082). More than one answer was allowed, so shares add up to more than 100%.",
@@ -1191,12 +1259,19 @@
               76
             ]
           ]
-        }
+        },
+        "views": [
+          "resident",
+          "both"
+        ]
       },
       {
         "id": "resident-concerns",
         "section": "concerns",
         "title": "Very or extremely concerned about each issue",
+        "groups": [
+          "resident"
+        ],
         "image": "content/images/charts/resident-concerns.png",
         "alt": "Bar chart of very or extremely concerned about each issue. Highest: Winter weather operation (58%).",
         "caption": "Share of residents who answered (n = 1,087–1,091). Each item was rated separately; n varies slightly by item.",
@@ -1258,12 +1333,19 @@
               472
             ]
           ]
-        }
+        },
+        "views": [
+          "resident",
+          "both"
+        ]
       },
       {
         "id": "provider-challenges",
         "section": "needs",
         "title": "Biggest service delivery challenges",
+        "groups": [
+          "service_provider"
+        ],
         "image": "content/images/charts/provider-challenges.png",
         "alt": "Bar chart of biggest service delivery challenges. Highest: Rising operating cost (70%).",
         "caption": "Share of service providers who answered (n = 46). More than one answer was allowed, so shares add up to more than 100%.",
@@ -1330,12 +1412,19 @@
               7
             ]
           ]
-        }
+        },
+        "views": [
+          "service_provider",
+          "both"
+        ]
       },
       {
         "id": "provider-av-help",
         "section": "willingness",
         "title": "Where AVs could help moderately or very much",
+        "groups": [
+          "service_provider"
+        ],
         "image": "content/images/charts/provider-av-help.png",
         "alt": "Bar chart of where avs could help moderately or very much. Highest: Expanding service hours (63%).",
         "caption": "Share of service providers who answered (n = 46). Each item was rated separately; n varies slightly by item.",
@@ -1392,12 +1481,19 @@
               16
             ]
           ]
-        }
+        },
+        "views": [
+          "service_provider",
+          "both"
+        ]
       },
       {
         "id": "provider-pilot-requirements",
         "section": "expectations",
         "title": "Required before considering an AV pilot",
+        "groups": [
+          "service_provider"
+        ],
         "image": "content/images/charts/provider-pilot-requirements.png",
         "alt": "Bar chart of required before considering an av pilot. Highest: Funding support (91%).",
         "caption": "Share of service providers who answered (n = 46). More than one answer was allowed, so shares add up to more than 100%.",
@@ -1464,12 +1560,19 @@
               13
             ]
           ]
-        }
+        },
+        "views": [
+          "service_provider",
+          "both"
+        ]
       },
       {
         "id": "provider-integration",
         "section": "expectations",
         "title": "Should AVs supplement, replace, or integrate with existing service?",
+        "groups": [
+          "service_provider"
+        ],
         "image": "content/images/charts/provider-integration.png",
         "alt": "Bar chart of should avs supplement, replace, or integrate with existing service?. Highest: Integrate with current services (45%).",
         "caption": "Share of service providers who answered (n = 47).",
@@ -1501,12 +1604,23 @@
               7
             ]
           ]
-        }
+        },
+        "views": [
+          "service_provider",
+          "both"
+        ]
       },
       {
         "id": "compare-trip-types",
         "section": "needs",
         "title": "Trip types: hardest for residents vs. biggest burden for providers",
+        "groups": [
+          "resident",
+          "service_provider"
+        ],
+        "views": [
+          "both"
+        ],
         "image": "content/images/charts/compare-trip-types.png",
         "alt": "Paired bar chart comparing residents and service providers: trip types: hardest for residents vs. biggest burden for providers.",
         "caption": "Residents: share naming it a most difficult trip. Providers: share naming it a trip type with the greatest operational burden.",
@@ -1546,9 +1660,112 @@
         }
       },
       {
+        "id": "compare-trip-types-resident",
+        "section": "needs",
+        "title": "Trip types: hardest for residents",
+        "groups": [
+          "resident"
+        ],
+        "views": [
+          "resident"
+        ],
+        "image": "content/images/charts/compare-trip-types-resident.png",
+        "alt": "Bar chart of trip types: hardest for residents.",
+        "caption": "Share naming it a most difficult trip. Share of residents who answered (n = 1,085).",
+        "table": {
+          "columns": [
+            "Topic",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Medical",
+              "37%",
+              398
+            ],
+            [
+              "Grocery / pharmacy",
+              "32%",
+              352
+            ],
+            [
+              "Work / employment",
+              "20%",
+              216
+            ],
+            [
+              "School",
+              "7%",
+              72
+            ],
+            [
+              "Social / government services",
+              "7%",
+              75
+            ]
+          ]
+        }
+      },
+      {
+        "id": "compare-trip-types-provider",
+        "section": "needs",
+        "title": "Trip types: biggest burden for providers",
+        "groups": [
+          "service_provider"
+        ],
+        "views": [
+          "service_provider"
+        ],
+        "image": "content/images/charts/compare-trip-types-provider.png",
+        "alt": "Bar chart of trip types: biggest burden for providers.",
+        "caption": "Share naming it a trip type with the greatest operational burden. Share of service providers who answered (n = 42).",
+        "table": {
+          "columns": [
+            "Topic",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Medical",
+              "29%",
+              12
+            ],
+            [
+              "Grocery / pharmacy",
+              "14%",
+              6
+            ],
+            [
+              "Work / employment",
+              "12%",
+              5
+            ],
+            [
+              "School",
+              "12%",
+              5
+            ],
+            [
+              "Social / government services",
+              "14%",
+              6
+            ]
+          ]
+        }
+      },
+      {
         "id": "compare-concerns",
         "section": "concerns",
         "title": "Concerns about AV service",
+        "groups": [
+          "resident",
+          "service_provider"
+        ],
+        "views": [
+          "both"
+        ],
         "image": "content/images/charts/compare-concerns.png",
         "alt": "Paired bar chart comparing residents and service providers: concerns about av service.",
         "caption": "Residents: share very or extremely concerned. Providers: share listing it among their top five concerns. The two questions were asked differently, so compare the ranking, not the exact percentages.",
@@ -1578,9 +1795,92 @@
         }
       },
       {
+        "id": "compare-concerns-resident",
+        "section": "concerns",
+        "title": "Concerns about AV service (residents)",
+        "groups": [
+          "resident"
+        ],
+        "views": [
+          "resident"
+        ],
+        "image": "content/images/charts/compare-concerns-resident.png",
+        "alt": "Bar chart of concerns about av service (residents).",
+        "caption": "Share very or extremely concerned. Share of residents who answered (n = 1,087–1,091).",
+        "table": {
+          "columns": [
+            "Topic",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Safety",
+              "57%",
+              618
+            ],
+            [
+              "Winter weather",
+              "58%",
+              628
+            ],
+            [
+              "Cybersecurity",
+              "50%",
+              544
+            ]
+          ]
+        }
+      },
+      {
+        "id": "compare-concerns-provider",
+        "section": "concerns",
+        "title": "Concerns about AV service (service providers)",
+        "groups": [
+          "service_provider"
+        ],
+        "views": [
+          "service_provider"
+        ],
+        "image": "content/images/charts/compare-concerns-provider.png",
+        "alt": "Bar chart of concerns about av service (service providers).",
+        "caption": "Share listing it among their top five concerns. Share of service providers who answered (n = 46).",
+        "table": {
+          "columns": [
+            "Topic",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "Safety",
+              "91%",
+              42
+            ],
+            [
+              "Winter weather",
+              "35%",
+              16
+            ],
+            [
+              "Cybersecurity",
+              "<5",
+              "<5"
+            ]
+          ]
+        }
+      },
+      {
         "id": "compare-service-model",
         "section": "expectations",
         "title": "Most useful (residents) vs. most feasible (providers) service model",
+        "groups": [
+          "resident",
+          "service_provider"
+        ],
+        "views": [
+          "both"
+        ],
         "image": "content/images/charts/compare-service-model.png",
         "alt": "Paired bar chart comparing residents and service providers: most useful (residents) vs. most feasible (providers) service model.",
         "caption": "Share of each group choosing that model.",
@@ -1610,6 +1910,92 @@
               "Not sure",
               "30%",
               "60%"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "compare-service-model-resident",
+        "section": "expectations",
+        "title": "Most useful service model (residents)",
+        "groups": [
+          "resident"
+        ],
+        "views": [
+          "resident"
+        ],
+        "image": "content/images/charts/compare-service-model-resident.png",
+        "alt": "Bar chart of most useful service model (residents).",
+        "caption": "Share choosing that model. Share of residents who answered (n = 1,088).",
+        "table": {
+          "columns": [
+            "Topic",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "On-demand door-to-door",
+              "21%",
+              229
+            ],
+            [
+              "Shuttle / fixed route",
+              "10%",
+              105
+            ],
+            [
+              "Linked to existing transit",
+              "3%",
+              34
+            ],
+            [
+              "Not sure",
+              "30%",
+              329
+            ]
+          ]
+        }
+      },
+      {
+        "id": "compare-service-model-provider",
+        "section": "expectations",
+        "title": "Most feasible service model (service providers)",
+        "groups": [
+          "service_provider"
+        ],
+        "views": [
+          "service_provider"
+        ],
+        "image": "content/images/charts/compare-service-model-provider.png",
+        "alt": "Bar chart of most feasible service model (service providers).",
+        "caption": "Share choosing that model. Share of service providers who answered (n = 45).",
+        "table": {
+          "columns": [
+            "Topic",
+            "Share",
+            "Count"
+          ],
+          "rows": [
+            [
+              "On-demand door-to-door",
+              "18%",
+              8
+            ],
+            [
+              "Shuttle / fixed route",
+              "<5",
+              "<5"
+            ],
+            [
+              "Linked to existing transit",
+              "<5",
+              "<5"
+            ],
+            [
+              "Not sure",
+              "60%",
+              27
             ]
           ]
         }

@@ -364,8 +364,11 @@ const StateMap = (() => {
       if (pinned) showTip(pinned);
       if (announce) {
         live.textContent = "Showing " + (mode === "both" ? "residents and providers" :
-          groups.find(g => g.id === mode).unit) + " on the map.";
+          groups.find(g => g.id === mode).unit) + " on the map and in the results below.";
       }
+      // Tell the rest of the page, so js/survey-results.js can filter the charts the same way.
+      // detail.mode is "both" or a group id ("resident", "service_provider").
+      figure.dispatchEvent(new CustomEvent("statemap:mode", { bubbles: true, detail: { mode } }));
     }
     buttons.forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode, true)));
     setMode("both", false);

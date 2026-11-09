@@ -32,7 +32,8 @@ function renderSurveyResults(page) {
       t.rows.map(r => "<tr>" + r.map((v, i) => (i === 0 ? "<th scope=\"row\">" : "<td>") + esc(v) +
         (i === 0 ? "</th>" : "</td>")).join("") + "</tr>").join("") +
       "</tbody></table></div></details>" : "";
-    return '<figure class="result chart' + (f.wide ? " wide" : "") + '" id="' + esc(f.id) + '">' +
+    return '<figure class="result chart' + (f.wide ? " wide" : "") + '" id="' + esc(f.id) + '"' +
+      ' data-groups="' + esc((f.groups || []).join(" ")) + '" data-views="' + esc((f.views || []).join(" ")) + '">' +
       "<figcaption><strong>" + esc(f.title) + "</strong></figcaption>" +
       '<img src="' + esc(withVersion(f.image, gen)) + '" alt="' + esc(f.alt) + '" loading="lazy">' +
       (f.caption ? '<p class="small chart-caption">' + esc(f.caption) + "</p>" : "") + table + "</figure>";
@@ -78,6 +79,12 @@ function renderSurveyResults(page) {
         "</div></section>"
       ).join("");
 
+  // The map's Residents / Service providers / All buttons also filter the charts below (event from js/state-map.js).
+  if (!renderSurveyResults.listening) {
+    document.addEventListener("statemap:mode", event => filterByGroup(event.detail.mode));
+    renderSurveyResults.listening = true;
+  }
+
   // Figures with a "map" entry get the interactive map (js/state-map.js) in place of their PNG.
   // If the map cannot be built, the PNG simply stays.
   figures.filter(f => f.map).forEach(f => {
@@ -85,6 +92,35 @@ function renderSurveyResults(page) {
     if (!figure || typeof StateMap === "undefined") return;
     StateMap.mount(figure, f.map).catch(error =>
       console.warn("Interactive map not available, showing the image instead.", error));
+  });
+}
+
+/*
+  Shows the charts for one group ("resident" or "service_provider"), or for everyone ("both").
+  - Each chart lists the buttons it belongs to in data-views (from "views" in survey_results.json):
+    a one-group chart has its group and "both"; a comparison topic has three charts, the combined one
+    under "both" only and a one-group version under each group.
+  - The map itself (it has the buttons) always stays.
+  - A topic left with no charts is hidden, with its menu link; Overview always stays.
+  - Sections are re-striped white/grey so two grey sections never touch.
+*/
+function filterByGroup(mode) {
+  document.querySelectorAll("#surveyResults figure.chart").forEach(fig => {
+    const views = (fig.dataset.views || "").split(" ").filter(Boolean);
+    const groups = (fig.dataset.groups || "").split(" ").filter(Boolean);
+    const keep = fig.querySelector(".state-map") ||
+      (views.length ? views.includes(mode) : mode === "both" || (groups.length === 1 && groups[0] === mode));
+    fig.hidden = !keep;
+  });
+  const sections = document.querySelectorAll("#surveyResults section.section");
+  let visible = 0;
+  sections.forEach(sec => {
+    const charts = sec.querySelectorAll("figure.chart");
+    const show = sec.id === "overview" || charts.length === 0 || [...charts].some(c => !c.hidden);
+    sec.hidden = !show;
+    const link = document.querySelector('#siteNav a[href="#' + sec.id + '"]');
+    if (link) link.hidden = !show;
+    if (show) sec.classList.toggle("alt", visible++ % 2 === 1);
   });
 }
 

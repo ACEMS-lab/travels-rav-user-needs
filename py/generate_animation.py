@@ -32,12 +32,17 @@ from matplotlib.collections import LineCollection
 from matplotlib.patheffects import withStroke
 from PIL import Image
 
+# Cleaning is shared with py/analyze_survey.py so both pages count the same people.
+# filter_responses and cleaning_steps are re-exported here for older imports.
+from py.clean import (ELIGIBILITY, FILTER, MIN_CELL, clean_responses, cleaning_steps,  # noqa: F401
+                      filter_responses)
+
 ROOT = Path(__file__).resolve().parent.parent
 
 SETTINGS = {
     "title": "",                  # title drawn inside the animation; "" = none (the web page shows its own)
     "counter_label": "responses",
-    "other_states_label": "Other states",
+    "other_states_label": "Other states",     # legend: states outside the top N (dark grey)
 
     "destination": {"label": "Milwaukee, WI", "lat": 43.0389, "lon": -87.9065, "state": "Wisconsin"},
 
@@ -49,16 +54,10 @@ SETTINGS = {
         "Washington": {"color": "#e87ba4", "label_offset": [0.0, 0.07]},
     },
 
-    # Which responses to count
-    # Rules run in this order; each removed count is printed and saved to survey_results.json
-    "filter": {
-        "drop_preview_and_spam": True,  # Status: previews, tests and spam (numeric codes or text, see STATUS_DROP)
-        "finished_only": True,        # count only responses where Finished is True; False = include partials
-        "full_progress_only": True,   # Progress must be 100 (%)
-        "require_ip": True,           # drop rows with no IP address recorded (survey previews have none)
-        "channel": "anonymous",       # DistributionChannel must be this (the public survey link); None = any
-        "max_offshore_km": 60,        # a point outside every state but this close to one is snapped to it
-    },
+    # Which responses to count: the same rules as the survey results page (see py/clean.py)
+    "filter": FILTER,
+    "eligibility": ELIGIBILITY,
+    "min_cell": MIN_CELL,         # a group with fewer responses in a state is shown as "<5", never exactly
 
     "animation": {
         "fps": 24, "duration_s": 6.0, "emit_end_s": 3.6, "travel_s": 1.35, "hold_s": 1.0,
@@ -67,7 +66,7 @@ SETTINGS = {
     },
 
     "bar_chart": {"enabled": True, "title": "",   # "" = no title inside the image (the page has one)
-                  "top_n": 12,
+                  "top_n": 15,      # the N states with most responses get their own bar (light grey)
                   "width_px": 960, "height_px": 880},
 
     "image": {"width_px": 960, "height_px": 880, "dpi": 120, "gif_colors": 96},
@@ -75,7 +74,10 @@ SETTINGS = {
     "colors": {
         "surface": "#fcfcfb", "state_fill": "#f0efec", "state_edge": "#c3c2b7", "arc_guide": "#e1e0d9",
         "series": "#2a78d6", "series_dark": "#1c5cab", "series_light": "#9ec5f4",
-        "destination": "#7b4fc9",     # Wisconsin (host state) in the bar chart: its own color and legend entry
+        "destination": "#7b4fc9",     # Wisconsin (host state): its own color in both images
+        # Same scheme in the animation and the bar chart: partner states in their colors (highlight_states),
+        # the top N states light grey, every other state dark grey
+        "top_states": "#a9a7a0", "other_states": "#5f5e5a",
         "ink": "#0b0b0b", "ink_secondary": "#52514e",
     },
 
@@ -137,54 +139,6 @@ def load_polygons(geojson_path):
 # ----------------------------------------------------------------------------
 # Responses -> state counts
 # ----------------------------------------------------------------------------
-# Qualtrics "Status" codes that are not real responses. Exports can hold the number or the text:
-# 1 Survey Preview, 2 Survey Test, 8 Spam, 9 Preview Spam, 12 Imported Spam, 16 Offline (spam check), 17 Offline preview
-STATUS_DROP_CODES = {"1", "2", "8", "9", "12", "16", "17"}
-STATUS_DROP_TEXT = "preview|test|spam"
-
-
-def cleaning_steps(df, flt):
-    """
-    The cleaning rules as (description, keep-mask) pairs, in the order they are applied.
-    Only rules that are switched on in flt, and whose column exists, are listed.
-    """
-    steps = []
-    if flt.get("drop_preview_and_spam") and "Status" in df.columns:
-        status = df["Status"].astype(str).str.strip()
-        bad = status.isin(STATUS_DROP_CODES) | status.str.lower().str.contains(STATUS_DROP_TEXT, regex=True)
-        steps.append(("survey preview, test or spam (Status)", ~bad))
-    if flt.get("finished_only") and "Finished" in df.columns:
-        steps.append(("not finished (Finished)", df["Finished"].astype(str).str.strip().str.lower().isin(["true", "1"])))
-    if flt.get("full_progress_only") and "Progress" in df.columns:
-        steps.append(("progress below 100% (Progress)", pd.to_numeric(df["Progress"], errors="coerce").eq(100)))
-    if flt.get("require_ip") and "HasIPAddress" in df.columns:
-        steps.append(("no IP address recorded", df["HasIPAddress"].astype(bool)))
-    if flt.get("channel") and "DistributionChannel" in df.columns:
-        steps.append((f"distribution channel not \"{flt['channel']}\"",
-                      df["DistributionChannel"].astype(str).str.strip().str.lower().eq(str(flt["channel"]).lower())))
-    return steps
-
-
-def filter_responses(df, label, flt, report=None):
-    """
-    Applies the cleaning rules in order and returns the kept rows. Prints how many rows each rule
-    removed (counted after the earlier rules) and how many fail it in total (rules overlap).
-    If report is a dict, the same counts are stored in it (only counts, never rows).
-    """
-    keep = pd.Series(True, index=df.index)
-    rows = []
-    for text, ok in cleaning_steps(df, flt):
-        removed = int((keep & ~ok).sum())
-        rows.append({"rule": text, "removed": removed, "fail_in_total": int((~ok).sum())})
-        keep &= ok
-    print(f"  {label}: {int(keep.sum())} of {len(df)} rows kept")
-    for r in rows:
-        print(f"    - {r['removed']:>4} removed: {r['rule']}  ({r['fail_in_total']} rows fail this rule in total)")
-    if report is not None:
-        report.update({"rows_in_file": len(df), "kept": int(keep.sum()), "steps": rows})
-    return df[keep]
-
-
 def assign_states(df, lat_col, lon_col, polys, max_km):
     """State name for each row, from its latitude/longitude. Returns (Series of names, info dict)."""
     for col in (lat_col, lon_col):
@@ -215,21 +169,46 @@ def assign_states(df, lat_col, lon_col, polys, max_km):
     return names.dropna(), info
 
 
-def count_responses(frames, lat_col, lon_col, polys, flt, valid_states):
-    """{state: number of responses} over all groups, plus a printed summary."""
-    total = {}
-    for label, df in frames:
-        kept = filter_responses(df, label, flt)
-        names, info = assign_states(kept, lat_col, lon_col, polys, flt.get("max_offshore_km", 60))
+def count_by_group(frames, lat_col, lon_col, polys, max_km, valid_states):
+    """{"resident": {state: n}, "service_provider": {state: n}} from the cleaned frames, plus a printed summary."""
+    out = {}
+    for group, df in frames.items():
+        names, info = assign_states(df, lat_col, lon_col, polys, max_km)
         names = names[names != "Puerto Rico"]
-        for state, n in names.value_counts().items():
-            total[state] = total.get(state, 0) + int(n)
-        print(f"    placed {len(names)}; no coordinates {info['no_location']}; "
+        out[group] = {state: int(n) for state, n in names.value_counts().items()}
+        print(f"    {group}: placed {len(names)}; no coordinates {info['no_location']}; "
               f"snapped from just offshore {info['snapped']}; outside the US {info['outside']}")
-    unknown = [s for s in total if s not in valid_states]
-    if unknown:
-        sys.exit(f"Unexpected area names: {unknown}")
-    return total
+        unknown = [st for st in out[group] if st not in valid_states]
+        if unknown:
+            sys.exit(f"Unexpected area names: {unknown}")
+    return out
+
+
+def state_palette(totals, cfg):
+    """
+    One color per state, used by BOTH the animation and the bar chart:
+    partner states and Wisconsin in their own colors, the top N states (by responses) light grey,
+    every other state dark grey. Returns (color_of, top_states, legend_items).
+    """
+    C = cfg["colors"]
+    dest_state = cfg["destination"]["state"]
+    partners = {dest_state: C["destination"], **{n: v["color"] for n, v in cfg["highlight_states"].items()}}
+    n_top = cfg["bar_chart"].get("top_n", 15)
+    ranked = sorted((n for n, c in totals.items() if c > 0), key=lambda n: (-totals[n], n))
+    top = [n for n in ranked if n not in partners][:n_top]
+
+    def color_of(name):
+        return partners.get(name) or (C["top_states"] if name in top else C["other_states"])
+
+    legend = (list(partners.items()) + [(f"Top {n_top} states", C["top_states"]),
+                                        (cfg.get("other_states_label", "Other states"), C["other_states"])])
+    return color_of, top, legend
+
+
+def summary_line(frames):
+    """'1,473 responses (1,426 residents + 47 service providers)': the same people as the survey results page."""
+    r, p = len(frames["resident"]), len(frames["service_provider"])
+    return f"{r + p:,} responses ({r:,} residents + {p:,} service providers)"
 
 
 # ----------------------------------------------------------------------------
@@ -313,68 +292,95 @@ def draw_title(fig, title, ink):
 
 def draw_legend(fig, items, y, ink):
     """One centered row of colored squares with labels, at height y (figure fraction)."""
-    xleg = 0.5 - 0.5 * (0.135 * len(items))
-    for i, (lab, col) in enumerate(items):
-        x = xleg + i * 0.135
+    # Each item is as wide as its label (about 0.0072 of the figure per character at 9 pt, plus a gap), so long
+    # labels such as "Top 15 states" do not run into the next square
+    widths = [0.02 + 0.0072 * len(lab) + 0.04 for lab, _ in items]
+    x = 0.5 - 0.5 * sum(widths)
+    for (lab, col), w in zip(items, widths):
         fig.add_artist(matplotlib.patches.FancyBboxPatch(
             (x, y - 0.007), 0.014, 0.014, boxstyle="round,pad=0,rounding_size=0.003",
             transform=fig.transFigure, facecolor=col, edgecolor="none"))
         fig.text(x + 0.02, y, lab, ha="left", va="center", fontsize=9, color=ink)
+        x += w
 
 
-def make_bar_chart(counts, total, cfg, highlight, out_png):
+def bar_rows(by_group, cfg):
+    """
+    Rows of the bar chart: (state, value drawn, label). Uses the same small-group rule as the survey results
+    map, so nothing can be worked out by comparing the two pages:
+      - no group in the state has 1-4 responses: the total, e.g. "102 (7%)"
+      - one group has 1-4: only the other group is drawn and the label says so, e.g. "73 + <5"
+    The hidden part goes into the last bar ("All other responses"), so it cannot be found by subtraction.
+    """
+    min_cell = cfg.get("min_cell", MIN_CELL)
+    groups = list(by_group)
+    states = set().union(*[set(d) for d in by_group.values()])
+    grand = sum(sum(d.values()) for d in by_group.values())
+    shown_value, label = {}, {}
+    for st in states:
+        counts = {g: by_group[g].get(st, 0) for g in groups}
+        hidden = [g for g in groups if 0 < counts[g] < min_cell]
+        visible = sum(c for g, c in counts.items() if g not in hidden)
+        shown_value[st] = visible
+        if hidden and visible:
+            label[st] = f"{visible:,} + <{min_cell}"
+        elif hidden:
+            label[st] = f"<{min_cell}"
+        else:
+            share = visible / grand * 100 if grand else 0
+            label[st] = f"{visible:,}  ({'<1%' if share < 1 else f'{share:.0f}%'})"
+    return shown_value, label, grand
+
+
+def make_bar_chart(by_group, frames, cfg, out_png):
     bc = cfg["bar_chart"]
     if not bc.get("enabled", True):
         return False
     C, IMG = cfg["colors"], cfg["image"]
     SURFACE, INK, INK2 = C["surface"], C["ink"], C["ink_secondary"]
-    BLUE, BLUE_DARK, MUTED = C["series"], C["series_dark"], C.get("muted", "#898781")
     dest_state = cfg["destination"]["state"]
     W_PX, H_PX, DPI = bc.get("width_px", IMG["width_px"]), bc.get("height_px", IMG["height_px"]), IMG["dpi"]
 
-    ranked = sorted(((n, c) for n, c in counts.items() if c > 0), key=lambda x: (-x[1], x[0]))
-    keep = [n for n, _ in ranked[:bc.get("top_n", 12)]]
-    for n in [*highlight, dest_state]:                 # partner states and Wisconsin are always shown
-        if counts.get(n, 0) > 0 and n not in keep:
-            keep.append(n)
-    rows = sorted(((n, counts[n]) for n in keep), key=lambda x: (-x[1], x[0]))
-    rest = [(n, c) for n, c in ranked if n not in keep]
+    shown_value, label, grand = bar_rows(by_group, cfg)
+    totals = {st: sum(d.get(st, 0) for d in by_group.values()) for st in shown_value}
+    color_of, top, legend_items = state_palette(totals, cfg)
+    partners = [dest_state, *cfg["highlight_states"]]
+    keep = top + [n for n in partners if totals.get(n, 0) > 0]          # partner states are always shown
+    rows = sorted(keep, key=lambda n: (-shown_value[n], n))
 
-    labels = [n for n, _ in rows]
-    values = [c for _, c in rows]
-    DEST = C.get("destination", BLUE_DARK)
-    colors = [highlight.get(n, DEST if n == dest_state else BLUE) for n in labels]
-    if rest:
-        labels.append(f"All other states ({len(rest)})")
-        values.append(sum(c for _, c in rest))
-        colors.append(MUTED)
+    labels = list(rows)
+    values = [shown_value[n] for n in rows]
+    texts = [label[n] for n in rows]
+    colors = [color_of(n) for n in rows]
+    n_rest = sum(1 for n, c in totals.items() if c > 0 and n not in keep)
+    rest = len(frames["resident"]) + len(frames["service_provider"]) - sum(values)   # everything not drawn above
+    if rest > 0:
+        labels.append(f"All other states ({n_rest})")     # also holds the "<5" parts of the bars above
+        values.append(rest)
+        share = rest / (len(frames["resident"]) + len(frames["service_provider"])) * 100
+        texts.append(f"{rest:,}  ({'<1%' if share < 1 else f'{share:.0f}%'})")
+        colors.append(C["other_states"])
 
     fig = plt.figure(figsize=(W_PX / DPI, H_PX / DPI), dpi=DPI, facecolor=SURFACE)
-    ax = fig.add_axes([0.25, 0.10, 0.65, 0.78])
+    ax = fig.add_axes([0.27, 0.10, 0.63, 0.80])
     ax.set_facecolor(SURFACE)
     y = np.arange(len(values))
     ax.barh(y, values, height=0.68, color=colors)
     ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=11, color=INK)
+    ax.set_yticklabels(labels, fontsize=10.5, color=INK)
     ax.invert_yaxis()
-    top = max(values)
-    ax.set_xlim(0, top * 1.28)
+    top_v = max(values)
+    ax.set_xlim(0, top_v * 1.32)
     ax.set_xticks([])
     ax.tick_params(left=False, bottom=False)
     for spine in ax.spines.values():
         spine.set_visible(False)
-    for yi, v in zip(y, values):
-        share = v / total * 100
-        share_text = "<1%" if share < 1 else f"{share:.0f}%"
-        ax.text(v + top * 0.015, yi, f"{v:,}  ({share_text})", va="center", ha="left",
-                fontsize=10.5, weight="bold", color=INK)
+    for yi, v, t in zip(y, values, texts):
+        ax.text(v + top_v * 0.015, yi, t, va="center", ha="left", fontsize=10, weight="bold", color=INK)
 
     legend_y = draw_title(fig, bc.get("title", ""), INK)
-    legend_items = ([(dest_state, DEST)] + list(highlight.items())
-                    + [(cfg.get("other_states_label", "Other states"), BLUE)])
     draw_legend(fig, legend_items, legend_y, INK2)
-    fig.text(0.5, 0.055, f"n = {total:,} {cfg.get('counter_label', 'responses')}", ha="center", va="center",
-             fontsize=15, color=INK, weight="bold")
+    fig.text(0.5, 0.05, summary_line(frames), ha="center", va="center", fontsize=14, color=INK, weight="bold")
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_png, dpi=DPI, facecolor=SURFACE)
@@ -412,11 +418,13 @@ def generate_animation(resident_response, service_provider_response, columns,
     frames_geo, states, dest_xy = build_map(polys, dest)
     dest_state = dest["state"]
 
-    print("Counting responses by state:")
-    counts_in = count_responses(
-        [("resident", resident_response), ("service provider", service_provider_response)],
-        columns["lat"], columns["lon"], polys, cfg["filter"], set(states.index))
-    counts = {n: counts_in.get(n, 0) for n in states.index}
+    print("Counting responses by state (same cleaning as the survey results page):")
+    frames_in, _ = clean_responses(resident_response, service_provider_response, cfg["filter"], cfg["eligibility"])
+    by_group = count_by_group(frames_in, columns["lat"], columns["lon"], polys,
+                              cfg["filter"].get("max_offshore_km", 60), set(states.index))
+    counts = {n: sum(d.get(n, 0) for d in by_group.values()) for n in states.index}
+    color_of, top_states, legend_items = state_palette(counts, cfg)
+    SUMMARY = summary_line(frames_in)
     TOTAL = sum(counts.values())
     if TOTAL == 0:
         sys.exit("No responses could be placed in a state; nothing to animate.")
@@ -429,7 +437,7 @@ def generate_animation(resident_response, service_provider_response, columns,
             print(f"    {n}: {c}")
 
     # ---- companion bar chart (fast) ----
-    if make_chart and make_bar_chart(counts, TOTAL, cfg, HIGHLIGHT, chart_path):
+    if make_chart and make_bar_chart(by_group, frames_in, cfg, chart_path):
         print(f"Wrote {chart_path}")
     if not make_gif:
         stamp_results_page(resolve(paths["results_json"]))
@@ -465,12 +473,10 @@ def generate_animation(resident_response, service_provider_response, columns,
     weights = np.array([p[2] for p in particles])
 
     def pcolor(n):
-        return HIGHLIGHT.get(n, BLUE)
+        return color_of(n)                      # same color as the state's bar in the bar chart
 
     def pcolor_dark(n):
-        if n in HIGHLIGHT:
-            return tuple(np.array(matplotlib.colors.to_rgb(HIGHLIGHT[n])) * 0.8)
-        return matplotlib.colors.to_rgb(BLUE_DARK)
+        return tuple(np.array(matplotlib.colors.to_rgb(color_of(n))) * 0.8)
 
     p_col = np.array([matplotlib.colors.to_rgb(pcolor(p[0])) for p in particles])
     p_col_dark = np.array([pcolor_dark(p[0]) for p in particles])
@@ -500,7 +506,10 @@ def generate_animation(resident_response, service_provider_response, columns,
                     arrowprops=dict(arrowstyle="-", color=hc, lw=0.9, shrinkB=6),
                     path_effects=[withStroke(linewidth=3, foreground=SURFACE)])
     before = len(ax.collections)
-    frames_geo[frames_geo.name == dest_state].plot(ax=ax, color=BLUE_LIGHT, edgecolor=BLUE_DARK, linewidth=1.2)
+    DEST = C["destination"]
+    DEST_DARK = tuple(np.array(matplotlib.colors.to_rgb(DEST)) * 0.75)
+    DEST_LIGHT = tuple(np.array(matplotlib.colors.to_rgb(DEST)) * 0.35 + 0.65)      # pale violet before arrivals
+    frames_geo[frames_geo.name == dest_state].plot(ax=ax, color=DEST_LIGHT, edgecolor=DEST_DARK, linewidth=1.2)
     dest_coll = ax.collections[before]                 # recolored as responses arrive
 
     plain = [arcs[n] for n in arcs if n not in HIGHLIGHT]
@@ -513,23 +522,23 @@ def generate_animation(resident_response, service_provider_response, columns,
 
     ax.annotate(dest["label"], xy=tuple(dest_xy),
                 xytext=(dest_xy[0] + 0.16 * (xmax - xmin), dest_xy[1] + 0.20 * (ymax - ymin)),
-                ha="left", va="center", fontsize=11, color=BLUE_DARK, weight="bold", zorder=7,
-                arrowprops=dict(arrowstyle="-", color=BLUE_DARK, lw=0.8, shrinkB=10),
+                ha="left", va="center", fontsize=11, color=DEST_DARK, weight="bold", zorder=7,
+                arrowprops=dict(arrowstyle="-", color=DEST_DARK, lw=0.8, shrinkB=10),
                 path_effects=[withStroke(linewidth=3, foreground=SURFACE)])
-    ax.scatter([dest_xy[0]], [dest_xy[1]], s=46, facecolor=SURFACE, edgecolor=BLUE_DARK,
+    ax.scatter([dest_xy[0]], [dest_xy[1]], s=46, facecolor=SURFACE, edgecolor=DEST_DARK,
                linewidths=1.6, zorder=8)
 
     legend_y = draw_title(fig, cfg.get("title", ""), INK)
-    legend_items = list(HIGHLIGHT.items()) + [(cfg.get("other_states_label", "Other states"), BLUE)]
-    draw_legend(fig, legend_items, legend_y, INK2)
-    counter = fig.text(0.5, 0.055, "", ha="center", va="center", fontsize=15, color=INK, weight="bold")
+    draw_legend(fig, legend_items, legend_y, INK2)                 # same legend as the bar chart
+    # Static line, the same people as the survey results page
+    fig.text(0.5, 0.055, SUMMARY, ha="center", va="center", fontsize=14, color=INK, weight="bold")
 
-    glow = ax.scatter([dest_xy[0]], [dest_xy[1]], s=0, color=BLUE, alpha=0.0, zorder=3, linewidths=0)
+    glow = ax.scatter([dest_xy[0]], [dest_xy[1]], s=0, color=DEST, alpha=0.0, zorder=3, linewidths=0)
     trail_scats = [ax.scatter([], [], s=0, color=BLUE, zorder=5, linewidths=0) for _ in range(TRAIL)]
     head = ax.scatter([], [], s=0, color=BLUE_DARK, zorder=6, linewidths=0)
 
-    light = np.array(matplotlib.colors.to_rgb(BLUE_LIGHT))
-    deep = np.array(matplotlib.colors.to_rgb(BLUE_DARK))
+    light = np.array(DEST_LIGHT)
+    deep = np.array(matplotlib.colors.to_rgb(DEST))
 
     # ---- render frames ----
     pil_frames = []
@@ -556,16 +565,11 @@ def generate_animation(resident_response, service_provider_response, columns,
             sc.set_alpha(1.0 if j == 0 else 0.55 * (1 - j / (TRAIL + 1)))
 
         arrived = arrival <= t
-        if arrived.all():
-            n_arr = TOTAL                                   # exact total once everything has landed
-        else:
-            n_arr = min(TOTAL - 1, int(round(weights[arrived].sum())) + counts.get(dest_state, 0))
         frac = arrived.mean() if len(arrived) else 1.0
         dest_coll.set_facecolor(tuple(light + (deep - light) * frac))
         pulse = (((t - arrival) >= 0) & ((t - arrival) < 0.18)).sum()
         glow.set_sizes([900 + 200 * min(pulse, 4)])
         glow.set_alpha(0.10 + 0.06 * min(pulse, 4))
-        counter.set_text(f"n = {n_arr:,} {cfg.get('counter_label', 'responses')}")
         fig.canvas.draw()
         pil_frames.append(Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[..., :3].copy()))
 

@@ -11,10 +11,10 @@ from pathlib import Path
 import pandas as pd
 
 from py.analyze_survey import (compare_rows, completion_minutes, count_grid, count_multi, count_single, eligible_residents,
-                               grid_columns, item_label, make_simple, make_states, round_down_label, SETTINGS,
+                               grid_columns, item_label, make_compare, make_simple, make_states, round_down_label, SETTINGS,
                                state_map_counts, summary_counts,
                                suppress, write_page_json)
-from py.generate_animation import filter_responses, merge
+from py.generate_animation import SETTINGS as MAP_SETTINGS, bar_rows, filter_responses, merge, state_palette
 from py.load_responses import HAS_IP_COLUMN, _read, check_choice_text
 
 
@@ -218,6 +218,47 @@ def test_number_coded_export_stops_the_run():
         assert "Use choice text" in str(stop)
     else:
         raise AssertionError("a number-coded export was not caught")
+
+
+def test_compare_gives_combined_resident_and_provider_figures():
+    spec = next(c for c in SETTINGS["charts"] if c["id"] == "compare-trip-types")
+    providers = pd.DataFrame({"Q6": ["Medical,Employment"] * 6 + ["Medical"] * 5 + ["Social services"] * 2})
+    with tempfile.TemporaryDirectory() as tmp:
+        figs = make_compare(spec, {"resident": dummy_residents(), "service_provider": providers}, {},
+                            dict(SETTINGS, min_n=10), Path(tmp))
+        assert [f["id"] for f in figs] == ["compare-trip-types", "compare-trip-types-resident", "compare-trip-types-provider"]
+        assert all((Path(tmp) / Path(f["image"]).name).exists() for f in figs)
+    assert [f["views"] for f in figs] == [["both"], ["resident"], ["service_provider"]]
+    assert [f["groups"] for f in figs] == [["resident", "service_provider"], ["resident"], ["service_provider"]]
+    res, prov = figs[1]["table"]["rows"], figs[2]["table"]["rows"]
+    # same topics in every version; residents: Medical 6 of 11, Work 10 of 11; providers: Social services only 2 -> "<5"
+    assert [r[0] for r in res] == [r[0] for r in prov] == [p[0] for p in spec["pairs"]]
+    assert dict((r[0], r[2]) for r in res)["Medical"] == 6 and dict((r[0], r[1]) for r in prov)["Social / government services"] == "<5"
+    assert all(c == "<5" or c == 0 or c >= 5 for f in figs[1:] for c in (r[2] for r in f["table"]["rows"]))
+
+
+def test_main_page_bars_never_reveal_a_small_group():
+    by_group = {"resident": {"Texas": 40, "Illinois": 30, "Alaska": 2, "Wisconsin": 15},
+                "service_provider": {"Illinois": 2, "Wisconsin": 9}}
+    value, label, grand = bar_rows(by_group, MAP_SETTINGS)
+    assert grand == 98
+    assert value["Texas"] == 40 and label["Texas"].startswith("40 ")      # no hidden group: the total
+    assert value["Wisconsin"] == 24                                       # 15 + 9, both shown
+    assert value["Illinois"] == 30 and label["Illinois"] == "30 + <5"     # providers 2: not drawn, not added
+    assert value["Alaska"] == 0 and label["Alaska"] == "<5"
+    assert not any(str(n) in label[s] for s, n in (("Illinois", 32), ("Alaska", 2)))
+
+
+def test_animation_and_bar_chart_share_one_palette():
+    totals = {f"State {i}": 100 - i for i in range(20)}
+    totals.update({"Georgia": 5, "Wisconsin": 50})
+    color_of, top, legend = state_palette(totals, MAP_SETTINGS)
+    C = MAP_SETTINGS["colors"]
+    assert len(top) == MAP_SETTINGS["bar_chart"]["top_n"] and "Georgia" not in top
+    assert color_of("Georgia") == MAP_SETTINGS["highlight_states"]["Georgia"]["color"]
+    assert color_of("Wisconsin") == C["destination"]
+    assert color_of("State 0") == C["top_states"] and color_of("State 19") == C["other_states"]
+    assert [n for n, _ in legend][-2:] == ["Top 15 states", "Other states"]
 
 
 def test_page_json_keeps_hand_written_text():

@@ -34,6 +34,9 @@ import matplotlib.pyplot as plt
 from matplotlib.patheffects import withStroke
 
 from py.load_responses import CHOICE_TEXT_CHECK, check_choice_text
+# Cleaning is shared with the main page (py/generate_animation.py), so both count the same people.
+# eligible_residents is re-exported here for older imports.
+from py.clean import ELIGIBILITY, MIN_CELL, clean_responses, eligible_residents  # noqa: F401
 from py.generate_animation import (SETTINGS as MAP_SETTINGS, assign_states, build_map, ensure_geojson,
                                    filter_responses, load_polygons, merge, resolve)
 
@@ -62,16 +65,13 @@ SETTINGS = {
     "filter": MAP_SETTINGS["filter"],
 
     # Resident screening questions. Rows answering "No" are not counted.
-    "eligibility": {
-        "adults_only": True,          # E1: Are you 18 years of age or older?
-        "drop_unknown_proxy": True,   # E2b: knows the other person's travel well enough to answer?
-    },
+    "eligibility": ELIGIBILITY,       # resident screening questions, see py/clean.py
 
     # Time to complete: about 320 "finished" residents left at the screening questions in under a minute,
     # so only people who answered this question are timed (None = time everyone)
     "completion_time": {"answered": {"resident": "Q4", "service_provider": None}},
 
-    "min_cell": 5,    # a category with fewer responses is combined into "Other" or hidden (confirm with the leads)
+    "min_cell": MIN_CELL,   # small-group threshold, set in py/clean.py (shared with the main page)
     "min_n": 10,      # a figure is skipped when fewer people answered the question
 
     "groups": {"resident": "residents", "service_provider": "service providers"},
@@ -174,7 +174,12 @@ SETTINGS = {
                    ["School", "School/education", "School/youth"],
                    ["Social / government services", "Government/social services", "Social services"]],
          "measure": "Residents: share naming it a most difficult trip. Providers: share naming it a "
-                    "trip type with the greatest operational burden."},
+                    "trip type with the greatest operational burden.",
+         # Single-group versions of this chart (shown when the page's Residents / Service providers button is on)
+         "views": {"resident": {"title": "Trip types: hardest for residents",
+                                "measure": "Share naming it a most difficult trip."},
+                   "service_provider": {"title": "Trip types: biggest burden for providers",
+                                        "measure": "Share naming it a trip type with the greatest operational burden."}}},
         {"id": "compare-concerns", "section": "concerns", "kind": "compare",
          "title": "Concerns about AV service",
          "resident": {"kind": "grid", "prefix": "Q18_", "top": ["Very concerned", "Extremely concerned"]},
@@ -184,7 +189,11 @@ SETTINGS = {
                    ["Cybersecurity", "Cybersecurity/hacking", "Cybersecurity"]],
          "measure": "Residents: share very or extremely concerned. Providers: share listing it among "
                     "their top five concerns. The two questions were asked differently, so compare the "
-                    "ranking, not the exact percentages."},
+                    "ranking, not the exact percentages.",
+         "views": {"resident": {"title": "Concerns about AV service (residents)",
+                                "measure": "Share very or extremely concerned."},
+                   "service_provider": {"title": "Concerns about AV service (service providers)",
+                                        "measure": "Share listing it among their top five concerns."}}},
         {"id": "compare-service-model", "section": "expectations", "kind": "compare",
          "title": "Most useful (residents) vs. most feasible (providers) service model",
          "resident": {"kind": "single", "column": "Q14"},
@@ -194,7 +203,11 @@ SETTINGS = {
                    ["Linked to existing transit", "First/last-mile connection to existing transit",
                     "AV integrated into existing volunteer/transit dispatch"],
                    ["Not sure", "Not sure", "Not sure"]],
-         "measure": "Share of each group choosing that model."},
+         "measure": "Share of each group choosing that model.",
+         "views": {"resident": {"title": "Most useful service model (residents)",
+                                "measure": "Share choosing that model."},
+                   "service_provider": {"title": "Most feasible service model (service providers)",
+                                        "measure": "Share choosing that model."}}},
     ],
 }
 
@@ -211,17 +224,6 @@ def load_codebook(path):
         book = json.loads(f.read().rstrip("\x00 \r\n\t"))   # file sync can leave NUL bytes at the end
     # The codebook was saved with a broken en dash; put it back so labels read "5–15 miles"
     return {g: {c: str(t).replace("�", "–") for c, t in cols.items()} for g, cols in book.items()}
-
-
-def eligible_residents(df, rules):
-    """Drops residents who failed a screening question (under 18, or answering for someone they don't know well)."""
-    keep = pd.Series(True, index=df.index)
-    if rules.get("adults_only") and "E1" in df.columns:
-        keep &= df["E1"].astype(str).str.strip() != "No"
-    if rules.get("drop_unknown_proxy") and "E2b" in df.columns:
-        keep &= df["E2b"].astype(str).str.strip() != "No"
-    print(f"  resident: {int(keep.sum())} of {len(df)} rows pass the screening questions")
-    return df[keep]
 
 
 def answered(series):
@@ -517,6 +519,7 @@ def make_simple(spec, frames, codebook, cfg, out_dir):
     top = max(safe["rows"], key=lambda r: pct(r["count"], r["n"]))
     return {
         "id": spec["id"], "section": spec["section"], "title": spec["title"],
+        "groups": [group],          # which survey(s) the figure shows; the page's group buttons filter on it
         "image": cfg["paths"]["image_prefix"] + image.name,
         "alt": f"Bar chart of {spec['title'].lower()}. Highest: {top['label']} "
                f"({pct_text(pct(top['count'], top['n']))}).",
@@ -535,8 +538,10 @@ def make_compare(spec, frames, codebook, cfg, out_dir):
     image = out_dir / f"{spec['id']}.png"
     legend = {g: f"{cfg['groups'][g].capitalize()} ({n_text(results[g])})" for g in results}
     draw_grouped(rows, ["resident", "service_provider"], "pct", pct_text, image, cfg["colors"], cfg["figure"], legend)
-    return {
+    combined = {
         "id": spec["id"], "section": spec["section"], "title": spec["title"],
+        "groups": ["resident", "service_provider"],
+        "views": ["both"],                           # shown under the page's "All" button
         "image": cfg["paths"]["image_prefix"] + image.name,
         "alt": f"Paired bar chart comparing residents and service providers: {spec['title'].lower()}.",
         "caption": spec.get("measure", ""),          # the general notes are in the page's caveats box
@@ -544,6 +549,29 @@ def make_compare(spec, frames, codebook, cfg, out_dir):
                   "rows": [[r["label"]] + [pct_text(r[g]["pct"]) if r[g]["pct"] is not None else "<5"
                                            for g in ("resident", "service_provider")] for r in rows]},
     }
+    # The same topics for one group at a time (shown under that group's button). A topic with fewer than
+    # min_cell answers keeps its row, marked "<5", so the three versions list the same topics.
+    singles = []
+    for g, suffix in (("resident", "resident"), ("service_provider", "provider")):
+        view = spec.get("views", {}).get(g)
+        if not view:
+            continue
+        single_image = out_dir / f"{spec['id']}-{suffix}.png"
+        values = [r[g]["pct"] or 0 for r in rows]
+        draw_bars(rows, values, [pct_text(r[g]["pct"]) if r[g]["pct"] is not None else "<5" for r in rows],
+                  single_image, cfg["colors"], cfg["figure"], cfg["colors"][g])
+        singles.append({
+            "id": f"{spec['id']}-{suffix}", "section": spec["section"], "title": view["title"],
+            "groups": [g],
+            "views": [g],
+            "image": cfg["paths"]["image_prefix"] + single_image.name,
+            "alt": f"Bar chart of {view['title'].lower()}.",
+            "caption": f"{view['measure']} Share of {cfg['groups'][g]} who answered ({n_text(results[g])}).",
+            "table": {"columns": ["Topic", "Share", "Count"],
+                      "rows": [[r["label"], pct_text(r[g]["pct"]) if r[g]["pct"] is not None else "<5",
+                                r[g]["count"] if r[g]["count"] is not None else "<5"] for r in rows]},
+        })
+    return [combined] + singles
 
 
 def draw_state_map(results, cfg, path):
@@ -778,6 +806,7 @@ def make_states(spec, frames, columns, cfg, out_dir):
     return {
         "map": state_map_payload(results, cfg),
         "id": spec["id"], "section": spec["section"], "title": spec["title"],
+        "groups": list(results),
         "image": cfg["paths"]["image_prefix"] + image.name,
         "alt": f"Map of the United States with circles on each state, sized by the number of responses, "
                f"black for residents and gold for service providers; "
@@ -820,14 +849,9 @@ def analyze_survey(resident_response, service_provider_response, columns, settin
     # Answer text is needed for every chart: stop here (writing nothing) if the export has number codes
     check_choice_text(resident_response, "resident", CHOICE_TEXT_CHECK["resident"])
     check_choice_text(service_provider_response, "service provider", CHOICE_TEXT_CHECK["service provider"])
-    cleaning = {"resident": {}, "service_provider": {}}       # counts only, saved for the record
-    resident = filter_responses(resident_response, "resident", cfg["filter"], cleaning["resident"])
-    before = len(resident)
-    resident = eligible_residents(resident, cfg["eligibility"])
-    cleaning["resident"]["screening_removed"] = before - len(resident)   # under 18 / proxy who does not know
-    cleaning["resident"]["analyzed"] = len(resident)
-    provider = filter_responses(service_provider_response, "service provider", cfg["filter"], cleaning["service_provider"])
-    cleaning["service_provider"]["analyzed"] = len(provider)
+    # Same cleaning as the main page (py/clean.py); "cleaning" holds only counts, saved for the record
+    cleaned, cleaning = clean_responses(resident_response, service_provider_response, cfg["filter"], cfg["eligibility"])
+    resident, provider = cleaned["resident"], cleaned["service_provider"]
     frames = {"resident": resident, "service_provider": provider}
 
     times = {}
@@ -844,11 +868,16 @@ def analyze_survey(resident_response, service_provider_response, columns, settin
             fig = make_states(spec, frames, columns, cfg, out_dir)
         else:
             fig = make_simple(spec, frames, codebook, cfg, out_dir)
-        if fig:
+        # A comparison gives three figures (combined, residents only, providers only); the others give one
+        for one in (fig if isinstance(fig, list) else [fig] if fig else []):
             if spec.get("wide"):
-                fig["wide"] = True
-            figures.append(fig)
-            print(f"  wrote {fig['image']}")
+                one["wide"] = True
+            # Which of the page's buttons show it: a one-group chart under its group and "All";
+            # the map under every button. Comparison charts set their own.
+            one.setdefault("views", one["groups"] + ["both"] if len(one["groups"]) == 1
+                           else ["resident", "service_provider", "both"])
+            figures.append(one)
+            print(f"  wrote {one['image']}")
 
     generated = {
         "updated": date.today().isoformat(),
