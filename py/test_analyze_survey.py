@@ -14,7 +14,8 @@ from py.analyze_survey import (compare_rows, completion_minutes, count_grid, cou
                                grid_columns, item_label, make_simple, make_states, round_down_label, SETTINGS,
                                state_map_counts, summary_counts,
                                suppress, write_page_json)
-from py.generate_animation import merge
+from py.generate_animation import filter_responses, merge
+from py.load_responses import HAS_IP_COLUMN, _read, check_choice_text
 
 
 def dummy_residents():
@@ -166,6 +167,57 @@ def test_summary_counts_states_people_and_skips_dc_and_puerto_rico():
               "service_provider": dummy_locations([(43.0731, -89.4012, 2)])}
     s = summary_counts(frames, {"lat": "LocationLatitude", "lon": "LocationLongitude"}, SETTINGS)
     assert s == {"residents": 7, "providers": 2, "states": 3, "states_label": "3"}
+
+
+def dummy_cleaning_rows():
+    # One invented row per problem, plus two good ones. IPs are documentation addresses (RFC 5737).
+    return pd.DataFrame({
+        "Status":              ["0", "0", "1", "Survey Preview", "0", "0", "0", "8"],
+        "Finished":            ["True", "True", "True", "True", "False", "True", "True", "True"],
+        "Progress":            ["100", "100", "100", "100", "40", "100", "100", "100"],
+        "HasIPAddress":        [True, True, False, False, True, False, True, True],
+        "DistributionChannel": ["anonymous", "anonymous", "preview", "preview", "anonymous", "anonymous", "email",
+                                "anonymous"],
+    })
+
+
+def test_cleaning_removes_previews_partials_missing_ip_and_other_channels():
+    report = {}
+    flt = {"drop_preview_and_spam": True, "finished_only": True, "full_progress_only": True,
+           "require_ip": True, "channel": "anonymous"}
+    kept = filter_responses(dummy_cleaning_rows(), "test", flt, report)
+    assert list(kept.index) == [0, 1]
+    assert report["rows_in_file"] == 8 and report["kept"] == 2
+    removed = {s["rule"]: s["removed"] for s in report["steps"]}
+    assert removed == {"survey preview, test or spam (Status)": 3,    # numeric 1, text preview, numeric 8 (spam)
+                       "not finished (Finished)": 1,
+                       "progress below 100% (Progress)": 0,           # the unfinished row already went
+                       "no IP address recorded": 1,
+                       "distribution channel not \"anonymous\"": 1}
+    totals = {s["rule"]: s["fail_in_total"] for s in report["steps"]}
+    assert totals["no IP address recorded"] == 3 and totals["progress below 100% (Progress)"] == 1
+
+
+def test_loader_keeps_only_a_yes_no_for_the_ip_address():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "x.csv"
+        # Qualtrics layout: column names, question text, import IDs, then the answers
+        path.write_text("IPAddress,RecipientEmail,Q1\nIP Address,Email,Question 1\n{},{},{}\n"
+                        "192.0.2.10,a@example.com,Yes\n,,No\n", encoding="utf-8")
+        df = _read(path)
+    assert "IPAddress" not in df.columns and "RecipientEmail" not in df.columns
+    assert list(df[HAS_IP_COLUMN]) == [True, False]
+    assert "192.0.2.10" not in df.to_csv()
+
+
+def test_number_coded_export_stops_the_run():
+    check_choice_text(pd.DataFrame({"E1": ["Yes", "No", None]}), "resident", "E1")        # text: fine
+    try:
+        check_choice_text(pd.DataFrame({"E1": ["23", "24", None]}), "resident", "E1")
+    except SystemExit as stop:
+        assert "Use choice text" in str(stop)
+    else:
+        raise AssertionError("a number-coded export was not caught")
 
 
 def test_page_json_keeps_hand_written_text():

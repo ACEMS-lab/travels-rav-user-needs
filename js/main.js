@@ -245,6 +245,13 @@ function renderSurveys(cfg) {
   show(cfg.defaultTab || (cfg.tabs[0] && cfg.tabs[0].key));
 }
 
+// Adds the version stamp that python main.py writes ("generated.version") to an image address,
+// e.g. chart.png?v=20261109112700, so browsers fetch the new picture instead of an old cached copy
+function withVersion(src, generated) {
+  const v = generated && generated.version;
+  return v ? src + (src.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(v) : src;
+}
+
 function renderResults(results) {
   const items = results.items || [];
   box("results").innerHTML =
@@ -254,8 +261,9 @@ function renderResults(results) {
       ? '<div class="placeholder">' + esc(results.emptyMessage) + "</div>"
       : '<div class="grid two">' + items.map(item =>
           "<figure class=\"result\">" +
-            '<img src="' + esc(item.image) + '" alt="' + esc(item.alt) + '">' +
-            "<figcaption><strong>" + esc(item.title) + "</strong><br>" + esc(item.caption) + "</figcaption>" +
+            '<img src="' + esc(withVersion(item.image, results.generated)) + '" alt="' + esc(item.alt) + '">' +
+            "<figcaption><strong>" + esc(item.title) + "</strong>" +
+              (item.caption ? "<br>" + esc(item.caption) + "" : "") + "</figcaption>" +   // caption is optional
           "</figure>"
         ).join("") + "</div>") +
     // Button to survey-results.html (detailsLink in results.json; leave href empty to hide it)
@@ -264,18 +272,44 @@ function renderResults(results) {
       : "");
 }
 
+// Team: one block per institution ("groups" in team.json), each with a row of people.
+// Each person: name (links to their profile, same tab) and title lines; an optional round photo above.
+// At most four people per row on desktop; more people wrap onto the next row (see .people in style.css).
 function renderTeam(team) {
+  // A photo is optional ("photo" in team.json); without one the card is just text
+  const person = p =>
+    '<li class="person">' +
+      (p.photo ? '<img class="headshot" src="' + esc(p.photo) + '" alt="" loading="lazy">' : "") +   // name is below
+      '<h4 class="person-name">' +
+        (p.profile ? '<a href="' + esc(p.profile) + '">' + esc(p.name) + "</a>" : esc(p.name)) +   // same tab
+      "</h4>" +
+      // "title" can be one text or a list (several titles, one per line)
+      [].concat(p.title || []).map(t => '<p class="person-title">' + esc(t) + "</p>").join("") +
+    "</li>";
+
+  // One email button for the whole team (emailButton in team.json): a new message to every listed
+  // address, in the visitor's default email app. Addresses are not shown as text on the page.
+  const everyone = (team.groups || []).flatMap(g => g.people).filter(p => p.email);
+  const eb = team.emailButton;
+  const emailButton = eb && everyone.length
+    ? '<div class="team-email"><a class="email-button" href="mailto:' +
+        everyone.map(p => encodeURIComponent(p.email).replace(/%40/g, "@")).join(",") + '"' +
+        ' title="' + esc(eb.label) + '" aria-label="' + esc(eb.label + ": " +
+          everyone.map(p => p.name.split(",")[0]).join(", ")) + '">' +
+        '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">' +
+          '<path fill="currentColor" d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.4l8 5.1 ' +
+          '8-5.1V7H4zm16 2.8-7.5 4.8a1 1 0 0 1-1 0L4 9.8V17h16V9.8z"/></svg></a></div>'
+    : "";
+
   box("team").innerHTML =
     "<h2>" + esc(team.title) + "</h2>" +
-    '<div class="grid ' + gridClass(team.members.length) + '">' +
-      team.members.map(m =>
-        '<article class="card"><h3>' + esc(m.institution) + "</h3>" +
-        (m.role ? "<p>" + esc(m.role) + "</p>" : "") +
-        m.people.map(p => '<p class="small">' + esc(p) + "</p>").join("") +
-        (m.email ? '<p class="small"><a href="mailto:' + esc(m.email) + '">' + esc(m.email) + "</a></p>" : "") +
-        "</article>"
-      ).join("") +
-    "</div>";
+    (team.groups || []).map(g =>
+      '<div class="team-group">' +
+        (g.institution ? "<h3>" + esc(g.institution) + "</h3>" : "") +
+        '<ul class="people">' + g.people.map(person).join("") + "</ul>" +
+      "</div>"
+    ).join("") +
+    emailButton;
 }
 
 /* ---------- Page start ---------- */

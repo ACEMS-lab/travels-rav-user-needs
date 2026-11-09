@@ -22,7 +22,7 @@ import copy
 import json
 import re
 import textwrap
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +33,7 @@ import matplotlib.patches
 import matplotlib.pyplot as plt
 from matplotlib.patheffects import withStroke
 
+from py.load_responses import CHOICE_TEXT_CHECK, check_choice_text
 from py.generate_animation import (SETTINGS as MAP_SETTINGS, assign_states, build_map, ensure_geojson,
                                    filter_responses, load_polygons, merge, resolve)
 
@@ -816,9 +817,17 @@ def analyze_survey(resident_response, service_provider_response, columns, settin
     codebook = load_codebook(resolve(paths["codebook"]))
 
     print("Survey analysis:")
-    resident = filter_responses(resident_response, "resident", cfg["filter"])
+    # Answer text is needed for every chart: stop here (writing nothing) if the export has number codes
+    check_choice_text(resident_response, "resident", CHOICE_TEXT_CHECK["resident"])
+    check_choice_text(service_provider_response, "service provider", CHOICE_TEXT_CHECK["service provider"])
+    cleaning = {"resident": {}, "service_provider": {}}       # counts only, saved for the record
+    resident = filter_responses(resident_response, "resident", cfg["filter"], cleaning["resident"])
+    before = len(resident)
     resident = eligible_residents(resident, cfg["eligibility"])
-    provider = filter_responses(service_provider_response, "service provider", cfg["filter"])
+    cleaning["resident"]["screening_removed"] = before - len(resident)   # under 18 / proxy who does not know
+    cleaning["resident"]["analyzed"] = len(resident)
+    provider = filter_responses(service_provider_response, "service provider", cfg["filter"], cleaning["service_provider"])
+    cleaning["service_provider"]["analyzed"] = len(provider)
     frames = {"resident": resident, "service_provider": provider}
 
     times = {}
@@ -843,9 +852,11 @@ def analyze_survey(resident_response, service_provider_response, columns, settin
 
     generated = {
         "updated": date.today().isoformat(),
+        "version": datetime.now().strftime("%Y%m%d%H%M%S"),   # added to image addresses so browsers reload them
         "filter": FILTER_NOTE,
         # "Until now" band in the Overview section and the counts in the Method note
         "summary": summary_counts(frames, columns, cfg),
+        "cleaning": cleaning,            # not shown on the page; how many rows each cleaning rule removed
         "completion_minutes": times,     # not shown on the page; for reports and the survey description
         "figures": figures,
     }

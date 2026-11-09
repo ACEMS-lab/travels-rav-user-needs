@@ -63,9 +63,9 @@ const StateMap = (() => {
     // ---- page structure: toolbar, legend, map stage (svg + tooltip), live region ----
     const root = document.createElement("div");
     root.className = "state-map";
-    // "Show" buttons: one per group (its color dot is the legend) and "All"
+    // "Show" buttons: one per group (its color dot is the legend) and "Both"
     const modes = groups.map(g => ({ id: g.id, label: g.label, color: g.color, n: g.n }))
-      .concat([{ id: "both", label: "All" }]);
+      .concat([{ id: "both", label: "Both" }]);
     root.innerHTML =
       '<div class="map-toggle" role="group" aria-label="Show responses from">' +
         '<span class="map-toggle-label" aria-hidden="true">Show</span>' +

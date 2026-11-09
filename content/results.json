@@ -1,19 +1,17 @@
 {
   "title": "Results so far",
-  "intro": "Responses are still coming in. These figures count finished responses from both surveys, placed by approximate location (estimated from each respondent's internet connection).",
+  "intro": "Responses are still coming in. Last updated: September 9, 2026.",
   "emptyMessage": "Results will be posted here soon.",
   "items": [
     {
       "title": "Where the responses come from",
       "image": "content/images/charts/survey_to_wisconsin.gif",
-      "alt": "Animated map: survey responses from across the United States travel to Milwaukee, Wisconsin",
-      "caption": "Each moving dot stands for a group of responses from that state."
+      "alt": "Animated map: survey responses from across the United States travel to Milwaukee, Wisconsin"
     },
     {
       "title": "Responses by state",
       "image": "content/images/charts/responses_by_state.png",
-      "alt": "Bar chart of the number of survey responses from each state, with the partner states highlighted",
-      "caption": "Residents and service providers combined. The states with the most responses are listed; the rest are grouped together."
+      "alt": "Bar chart of the number of survey responses from each state, with the partner states highlighted"
     }
   ],
   "detailsLink": {
@@ -21,5 +19,9 @@
     "href": "survey-results.html",
     "style": "primary",
     "newTab": true
+  },
+  "generated": {
+    "version": "20261109113411",
+    "updated": "2026-11-09"
   }
 }

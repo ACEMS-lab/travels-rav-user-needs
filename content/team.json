@@ -1,32 +1,40 @@
 {
   "title": "Team and contact",
-  "members": [
+  "groups": [
     {
-      "institution": "UW–Milwaukee",
-      "role": "Lead",
+      "institution": "University of Wisconsin–Milwaukee",
       "people": [
-        "Dr. Xiaowei Shi, Associate Program Manager",
-        "Yang Li, Research Scientist"
-      ],
-      "email": ["tomshi@uwm.edu", "yangli22@uwm.edu"]
-    },
-    {
-      "institution": "UW–Madison",
-      "role": "Supporting",
-      "people": ["Xiaopeng Li, PhD, Professor"],
-      "email": "xli2485@wisc.edu"
-    },
-    {
-      "institution": "University of Georgia",
-      "role": "Supporting",
-      "people": ["Hangdong Yao, PhD, Assistant Professor"],
-      "email": "Handong.Yao@uga.edu"
-    },
-    {
-      "institution": "Oklahoma State University",
-      "role": "Supporting",
-      "people": ["Joshua Li, PhD, Research Scientist"],
-      "email": "qiang.li@okstate.edu"
+        {
+          "name": "Xiaowei (Tom) Shi, PhD",
+          "title": [
+            "Assistant Professor",
+            "Associate Program Manager",
+            "CEE, UWM"
+          ],
+          "email": "tomshi@uwm.edu",
+          "profile": "https://uwm.edu/engineering/directory/shi-xiaowei-tom/"
+        },
+        {
+          "name": "Xiao Qin, PhD, P.E.",
+          "title": ["Director of IPIT, Professor", "CEE, UWM"],
+          "email": "qinx@uwm.edu",
+          "profile": "https://uwm.edu/engineering/directory/qin-xiao/"
+        },
+        {
+          "name": "Yang Li, PhD",
+          "title": ["Research Scientist I", "IPIT"],
+          "email": "yangli22@uwm.edu",
+          "profile": "https://uwm.edu/engineering/directory/li-yang/"
+        },
+        {
+          "name": "Narayan Rai",
+          "title": ["Graduate Assistant", "CEE, UWM"],
+          "email": "nrai@uwm.edu"
+        }
+      ]
     }
-  ]
+  ],
+  "emailButton": {
+    "label": "Email the team"
+  }
 }

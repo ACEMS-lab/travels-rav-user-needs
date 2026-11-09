@@ -15,6 +15,7 @@ import json
 import os
 import sys
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -34,7 +35,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 
 SETTINGS = {
-    "title": "Survey responses flow to Wisconsin",
+    "title": "",                  # title drawn inside the animation; "" = none (the web page shows its own)
     "counter_label": "responses",
     "other_states_label": "Other states",
 
@@ -49,9 +50,13 @@ SETTINGS = {
     },
 
     # Which responses to count
+    # Rules run in this order; each removed count is printed and saved to survey_results.json
     "filter": {
+        "drop_preview_and_spam": True,  # Status: previews, tests and spam (numeric codes or text, see STATUS_DROP)
         "finished_only": True,        # count only responses where Finished is True; False = include partials
-        "drop_preview_and_spam": True,
+        "full_progress_only": True,   # Progress must be 100 (%)
+        "require_ip": True,           # drop rows with no IP address recorded (survey previews have none)
+        "channel": "anonymous",       # DistributionChannel must be this (the public survey link); None = any
         "max_offshore_km": 60,        # a point outside every state but this close to one is snapped to it
     },
 
@@ -61,7 +66,8 @@ SETTINGS = {
         "responses_per_particle": "auto", "seed": 7,
     },
 
-    "bar_chart": {"enabled": True, "title": "Survey responses by state", "top_n": 12,
+    "bar_chart": {"enabled": True, "title": "",   # "" = no title inside the image (the page has one)
+                  "top_n": 12,
                   "width_px": 960, "height_px": 880},
 
     "image": {"width_px": 960, "height_px": 880, "dpi": 120, "gif_colors": 96},
@@ -78,6 +84,9 @@ SETTINGS = {
         "output_gif": "content/images/charts/survey_to_wisconsin.gif",
         "output_png": "content/images/charts/survey_to_wisconsin_final.png",
         "output_chart_png": "content/images/charts/responses_by_state.png",
+        # The main page's Results section: its "generated" part gets a new version stamp on every run,
+        # so browsers load the new images instead of their cached copies
+        "results_json": "content/results.json",
     },
 
     "geojson_urls": [
@@ -128,17 +137,51 @@ def load_polygons(geojson_path):
 # ----------------------------------------------------------------------------
 # Responses -> state counts
 # ----------------------------------------------------------------------------
-def filter_responses(df, label, flt):
-    """Drops previews/spam and (optionally) unfinished responses. Returns the kept rows."""
-    keep = pd.Series(True, index=df.index)
+# Qualtrics "Status" codes that are not real responses. Exports can hold the number or the text:
+# 1 Survey Preview, 2 Survey Test, 8 Spam, 9 Preview Spam, 12 Imported Spam, 16 Offline (spam check), 17 Offline preview
+STATUS_DROP_CODES = {"1", "2", "8", "9", "12", "16", "17"}
+STATUS_DROP_TEXT = "preview|test|spam"
+
+
+def cleaning_steps(df, flt):
+    """
+    The cleaning rules as (description, keep-mask) pairs, in the order they are applied.
+    Only rules that are switched on in flt, and whose column exists, are listed.
+    """
+    steps = []
     if flt.get("drop_preview_and_spam") and "Status" in df.columns:
-        status = df["Status"].astype(str).str.lower()
-        keep &= ~status.str.contains("preview|spam", regex=True)
+        status = df["Status"].astype(str).str.strip()
+        bad = status.isin(STATUS_DROP_CODES) | status.str.lower().str.contains(STATUS_DROP_TEXT, regex=True)
+        steps.append(("survey preview, test or spam (Status)", ~bad))
     if flt.get("finished_only") and "Finished" in df.columns:
-        keep &= df["Finished"].astype(str).str.strip().str.lower().isin(["true", "1"])
-    print(f"  {label}: {int(keep.sum())} of {len(df)} rows kept "
-          f"(previews/spam and unfinished removed)" if flt.get("finished_only")
-          else f"  {label}: {int(keep.sum())} of {len(df)} rows kept")
+        steps.append(("not finished (Finished)", df["Finished"].astype(str).str.strip().str.lower().isin(["true", "1"])))
+    if flt.get("full_progress_only") and "Progress" in df.columns:
+        steps.append(("progress below 100% (Progress)", pd.to_numeric(df["Progress"], errors="coerce").eq(100)))
+    if flt.get("require_ip") and "HasIPAddress" in df.columns:
+        steps.append(("no IP address recorded", df["HasIPAddress"].astype(bool)))
+    if flt.get("channel") and "DistributionChannel" in df.columns:
+        steps.append((f"distribution channel not \"{flt['channel']}\"",
+                      df["DistributionChannel"].astype(str).str.strip().str.lower().eq(str(flt["channel"]).lower())))
+    return steps
+
+
+def filter_responses(df, label, flt, report=None):
+    """
+    Applies the cleaning rules in order and returns the kept rows. Prints how many rows each rule
+    removed (counted after the earlier rules) and how many fail it in total (rules overlap).
+    If report is a dict, the same counts are stored in it (only counts, never rows).
+    """
+    keep = pd.Series(True, index=df.index)
+    rows = []
+    for text, ok in cleaning_steps(df, flt):
+        removed = int((keep & ~ok).sum())
+        rows.append({"rule": text, "removed": removed, "fail_in_total": int((~ok).sum())})
+        keep &= ok
+    print(f"  {label}: {int(keep.sum())} of {len(df)} rows kept")
+    for r in rows:
+        print(f"    - {r['removed']:>4} removed: {r['rule']}  ({r['fail_in_total']} rows fail this rule in total)")
+    if report is not None:
+        report.update({"rows_in_file": len(df), "kept": int(keep.sum()), "steps": rows})
     return df[keep]
 
 
@@ -242,6 +285,43 @@ def ease(t):
 # ----------------------------------------------------------------------------
 # Companion figure: horizontal bar chart of responses by state
 # ----------------------------------------------------------------------------
+def stamp_results_page(path):
+    """
+    Writes a new version stamp into the "generated" part of content/results.json (the rest of the file,
+    edited by hand, is kept). js/main.js adds it to the image addresses (image.gif?v=...), so a browser
+    that has the old picture cached downloads the new one.
+    """
+    if not path.exists():
+        return
+    with open(path, encoding="utf-8") as f:
+        page = json.load(f)
+    page["generated"] = {"version": datetime.now().strftime("%Y%m%d%H%M%S"),
+                         "updated": datetime.now().date().isoformat()}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(page, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"Updated {path} (version {page['generated']['version']})")
+
+
+def draw_title(fig, title, ink):
+    """Optional title at the top of an image. Returns the height for the legend row below it."""
+    if not title:
+        return 0.955                    # no title: the legend moves up into its place
+    fig.text(0.5, 0.955, title, ha="center", va="center", fontsize=17, color=ink, weight="bold")
+    return 0.905
+
+
+def draw_legend(fig, items, y, ink):
+    """One centered row of colored squares with labels, at height y (figure fraction)."""
+    xleg = 0.5 - 0.5 * (0.135 * len(items))
+    for i, (lab, col) in enumerate(items):
+        x = xleg + i * 0.135
+        fig.add_artist(matplotlib.patches.FancyBboxPatch(
+            (x, y - 0.007), 0.014, 0.014, boxstyle="round,pad=0,rounding_size=0.003",
+            transform=fig.transFigure, facecolor=col, edgecolor="none"))
+        fig.text(x + 0.02, y, lab, ha="left", va="center", fontsize=9, color=ink)
+
+
 def make_bar_chart(counts, total, cfg, highlight, out_png):
     bc = cfg["bar_chart"]
     if not bc.get("enabled", True):
@@ -289,17 +369,10 @@ def make_bar_chart(counts, total, cfg, highlight, out_png):
         ax.text(v + top * 0.015, yi, f"{v:,}  ({share_text})", va="center", ha="left",
                 fontsize=10.5, weight="bold", color=INK)
 
-    fig.text(0.5, 0.955, bc.get("title", "Survey responses by state"), ha="center", va="center",
-             fontsize=17, color=INK, weight="bold")
+    legend_y = draw_title(fig, bc.get("title", ""), INK)
     legend_items = ([(dest_state, DEST)] + list(highlight.items())
                     + [(cfg.get("other_states_label", "Other states"), BLUE)])
-    xleg = 0.5 - 0.5 * (0.135 * len(legend_items))
-    for i, (lab, col) in enumerate(legend_items):
-        x = xleg + i * 0.135
-        fig.add_artist(matplotlib.patches.FancyBboxPatch(
-            (x, 0.898), 0.014, 0.014, boxstyle="round,pad=0,rounding_size=0.003",
-            transform=fig.transFigure, facecolor=col, edgecolor="none"))
-        fig.text(x + 0.02, 0.905, lab, ha="left", va="center", fontsize=9, color=INK2)
+    draw_legend(fig, legend_items, legend_y, INK2)
     fig.text(0.5, 0.055, f"n = {total:,} {cfg.get('counter_label', 'responses')}", ha="center", va="center",
              fontsize=15, color=INK, weight="bold")
 
@@ -359,6 +432,7 @@ def generate_animation(resident_response, service_provider_response, columns,
     if make_chart and make_bar_chart(counts, TOTAL, cfg, HIGHLIGHT, chart_path):
         print(f"Wrote {chart_path}")
     if not make_gif:
+        stamp_results_page(resolve(paths["results_json"]))
         return counts
 
     # ---- arcs and particles ----
@@ -445,15 +519,9 @@ def generate_animation(resident_response, service_provider_response, columns,
     ax.scatter([dest_xy[0]], [dest_xy[1]], s=46, facecolor=SURFACE, edgecolor=BLUE_DARK,
                linewidths=1.6, zorder=8)
 
-    fig.text(0.5, 0.955, cfg["title"], ha="center", va="center", fontsize=17, color=INK, weight="bold")
+    legend_y = draw_title(fig, cfg.get("title", ""), INK)
     legend_items = list(HIGHLIGHT.items()) + [(cfg.get("other_states_label", "Other states"), BLUE)]
-    xleg = 0.5 - 0.5 * (0.135 * len(legend_items))
-    for i, (lab, col) in enumerate(legend_items):
-        x = xleg + i * 0.135
-        fig.add_artist(matplotlib.patches.FancyBboxPatch(
-            (x, 0.898), 0.014, 0.014, boxstyle="round,pad=0,rounding_size=0.003",
-            transform=fig.transFigure, facecolor=col, edgecolor="none"))
-        fig.text(x + 0.02, 0.905, lab, ha="left", va="center", fontsize=9, color=INK2)
+    draw_legend(fig, legend_items, legend_y, INK2)
     counter = fig.text(0.5, 0.055, "", ha="center", va="center", fontsize=15, color=INK, weight="bold")
 
     glow = ax.scatter([dest_xy[0]], [dest_xy[1]], s=0, color=BLUE, alpha=0.0, zorder=3, linewidths=0)
@@ -522,6 +590,7 @@ def generate_animation(resident_response, service_provider_response, columns,
     size_mb = os.path.getsize(out_gif) / 1e6
     print(f"Wrote {out_gif}  ({len(q)} frames, {size_mb:.2f} MB)")
     print(f"Wrote {out_png}")
+    stamp_results_page(resolve(paths["results_json"]))
     if size_mb > 5:
         print("WARNING: the GIF is over 5 MB. Lower image.gif_colors / image.dpi or animation.fps in SETTINGS.")
     return counts

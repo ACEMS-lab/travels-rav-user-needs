@@ -34,7 +34,7 @@ function renderSurveyResults(page) {
       "</tbody></table></div></details>" : "";
     return '<figure class="result chart' + (f.wide ? " wide" : "") + '" id="' + esc(f.id) + '">' +
       "<figcaption><strong>" + esc(f.title) + "</strong></figcaption>" +
-      '<img src="' + esc(f.image) + '" alt="' + esc(f.alt) + '" loading="lazy">' +
+      '<img src="' + esc(withVersion(f.image, gen)) + '" alt="' + esc(f.alt) + '" loading="lazy">' +
       (f.caption ? '<p class="small chart-caption">' + esc(f.caption) + "</p>" : "") + table + "</figure>";
   }
 

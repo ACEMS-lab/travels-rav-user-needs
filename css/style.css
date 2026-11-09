@@ -346,6 +346,32 @@ body[data-home] .hero-art { height: min(100%, 470px); }
 .figure-data td { text-align: right; font-variant-numeric: tabular-nums; }
 .results-more { margin-top: 20px; }
 
+/* 8b. TEAM: people in a centered row, at most four per row; more people wrap onto the next row */
+.team-group { margin-top: 24px; }
+.team-group h3 { font-size: 1.25rem; margin-bottom: 20px; }   /* left-aligned, like the section heading */
+.people { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 24px; }
+.person { flex: 0 1 calc((100% - 3 * 24px) / 4); min-width: 180px; text-align: center; }
+.headshot {
+  display: block; width: 140px; height: 140px; margin: 0 auto 12px; border-radius: 50%;
+  object-fit: cover; object-position: 50% 22%;     /* square crop a little above center keeps the face in the circle */
+  border: 3px solid var(--accent);
+}
+.person-name { font-size: 1.05rem; margin: 0 0 2px; }
+.person-name a { color: var(--text); font-weight: 700; text-decoration: none; }   /* black, bold; underline only on hover */
+.person-name a:hover, .person-name a:focus-visible { text-decoration: underline; text-decoration-color: var(--accent); }
+.person-title { margin: 0; color: var(--muted); }
+/* One email button for the whole team, bottom right of the section; same look as the back-to-top button */
+.team-email { display: flex; justify-content: flex-end; margin-top: 24px; }
+.email-button {
+  width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--accent); border-radius: 50%; background: var(--brand); color: var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .3); text-decoration: none;
+}
+.email-button:hover { background: var(--accent); color: var(--brand); }
+.email-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Narrower windows: the page edge is under the fixed back-to-top button (right: 24px), so keep clear of it */
+@media (max-width: 1240px) { .team-email { padding-right: 88px; } }
+
 /* 9. FOOTER */
 .site-footer { background: var(--brand); color: #ddd; padding: 28px 0; border-top: 4px solid var(--accent); }
 .site-footer a { color: var(--accent); }
@@ -362,6 +388,8 @@ body[data-home] .hero-art { height: min(100%, 470px); }
 /* 10. PHONES AND SMALL SCREENS
    Everything inside @media applies ONLY when the screen is 800px wide or less. */
 @media (max-width: 800px) {
+  .person { flex-basis: calc((100% - 24px) / 2); min-width: 0; }   /* two people per row */
+  .headshot { width: 120px; height: 120px; }
   .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }   /* single column */
   .glance-list { grid-template-columns: 1fr; }                          /* Overview numbers stacked */
   .menu-toggle {
