@@ -34,13 +34,54 @@ IDENTIFYING_COLUMNS = [
 HAS_IP_COLUMN = "HasIPAddress"
 
 
+# Export settings "Recode seen but unanswered questions as -99" and "... multi-value fields as 0".
+# These codes are not answers: they are turned into blanks right after loading, so no chart or rule
+# counts them. Before that, each response gets two counts (question columns only, "_TEXT" boxes excluded):
+#   QuestionsSeen    - question columns shown to the person (answered, or seen and left unanswered)
+#   SeenUnanswered   - of those, how many were left unanswered
+SEEN_UNANSWERED = "-99"
+SEEN_NONE_SELECTED = "0"     # a code only in multi-select columns (see recode_seen_unanswered)
+QUESTIONS_SEEN, SEEN_UNANSWERED_COUNT = "QuestionsSeen", "SeenUnanswered"
+
+# Qualtrics columns that are not questions; codes are never looked for in them (Progress 0 is a real 0%)
+METADATA_COLUMNS = {
+    "StartDate", "EndDate", "Status", "Progress", "Duration (in seconds)", "Finished", "RecordedDate",
+    "ResponseId", "LocationLatitude", "LocationLongitude", "DistributionChannel", "UserLanguage",
+    "Last Seen Flow Element ID", "Last Seen Question IDs", "aid", HAS_IP_COLUMN,
+}
+
+
+def recode_seen_unanswered(df):
+    """Adds QuestionsSeen / SeenUnanswered and replaces the -99 and multi-select 0 codes with blanks."""
+    df = df.copy()
+    questions = [c for c in df.columns if c not in METADATA_COLUMNS]
+    seen = pd.Series(0, index=df.index)
+    unanswered = pd.Series(0, index=df.index)
+    for c in questions:
+        s = df[c].astype("string").str.strip()
+        code = s.eq(SEEN_UNANSWERED).fillna(False)
+        # "0" is a code only in multi-select columns, recognised by answers that list several choices
+        # ("Medical appointments,Work"). Elsewhere it is a real answer: "0" trips (Q7, Q34), a number, a ZIP.
+        if s.str.contains(",", regex=False).fillna(False).any():
+            code |= s.eq(SEEN_NONE_SELECTED).fillna(False)
+        if not c.endswith("_TEXT"):
+            seen += (s.notna() & s.ne("")).astype(int)
+            unanswered += code.astype(int)
+        if code.any():
+            df[c] = df[c].mask(code)
+    df[QUESTIONS_SEEN] = seen
+    df[SEEN_UNANSWERED_COUNT] = unanswered
+    return df
+
+
 def _read(path):
     if not path.exists():
         raise FileNotFoundError(f"Response file not found: {path}")
     df = pd.read_csv(path, header=0, skiprows=[1, 2], low_memory=False)
     if "IPAddress" in df.columns:
         df[HAS_IP_COLUMN] = df["IPAddress"].fillna("").astype(str).str.strip().ne("")
-    return df.drop(columns=IDENTIFYING_COLUMNS, errors="ignore")
+    df = df.drop(columns=IDENTIFYING_COLUMNS, errors="ignore")
+    return recode_seen_unanswered(df)
 
 
 # A single-choice question in each file whose answers must be text ("Yes", "Public transit agency", ...).

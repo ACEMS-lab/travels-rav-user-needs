@@ -14,8 +14,11 @@ from py.analyze_survey import (compare_rows, completion_minutes, count_grid, cou
                                grid_columns, item_label, make_compare, make_simple, make_states, round_down_label, SETTINGS,
                                state_map_counts, summary_counts,
                                suppress, write_page_json)
+from py.appendix import write_appendix
+from py.clean import (apply_exclusions, load_rural_zips, load_zip_states, quality_residents, review_mask,
+                      skipped_summary, states_from_zip, uniform_grids, weak_answer, write_review_flags, zip5)
 from py.generate_animation import SETTINGS as MAP_SETTINGS, bar_rows, filter_responses, merge, state_palette
-from py.load_responses import HAS_IP_COLUMN, _read, check_choice_text
+from py.load_responses import HAS_IP_COLUMN, _read, check_choice_text, recode_seen_unanswered
 
 
 def dummy_residents():
@@ -37,6 +40,154 @@ def dummy_residents():
 def test_eligibility_drops_minors_and_unknown_proxies():
     kept = eligible_residents(dummy_residents(), {"adults_only": True, "drop_unknown_proxy": True})
     assert len(kept) == 10
+
+
+def audit_residents():
+    # Invented rows covering each audit rule; ResponseIds and ZIPs are made up
+    return pd.DataFrame({
+        "ResponseId": [f"R_{i}" for i in range(9)],
+        "E1":  ["Yes", "Yes", "Yes", None, "No", "Yes", "Yes", "Yes", "Yes"],
+        "E2b": [None, None, None, None, None, "No", None, None, None],
+        "E3":  ["12345.0", "2881", "12345", "12345", "12345", "12345", "12345", "99999", "12345"],
+        "E4":  ["Small town", "Rural area or countryside", "Urban or city area", "Small town", "Small town",
+                "Small town", None, "Small town", "Small town"],
+        "Q10_1": ["A", "B", None, "A", "A", "A", "A", "A", None],
+        "Q10_2": ["A", "C", None, "A", "A", "A", "A", "A", None],
+        "Q23": ["text", None, None, None, None, None, None, None, None],
+        "Duration (in seconds)": [600, 120, 50, 600, 600, 600, 200, 600, 600],
+    })
+
+
+def test_audit_eligibility_rules_in_order():
+    rules = {"adults_only": True, "rural_zip_only": True, "drop_unknown_proxy": True,
+             "community_screen": True, "substantive_only": True}
+    report = {}
+    kept = eligible_residents(audit_residents(), rules, report, rural_zips={"12345", "02881"})
+    # R_3 blank E1, R_4 under 18, R_7 ZIP not rural, R_5 E2b No, R_2 urban, R_8 nothing from Q10_1 on
+    assert list(kept["ResponseId"]) == ["R_0", "R_1", "R_6"]
+    assert [r["removed"] for r in report["screening"]["steps"]] == [2, 1, 1, 1, 1]
+    assert report["screening"]["zip_list_applied"]
+    # without the ZIP list the ZIP rule is skipped, not failed
+    report = {}
+    eligible_residents(audit_residents(), rules, report, rural_zips=None)
+    assert not report["screening"]["zip_list_applied"] and len(report["screening"]["steps"]) == 4
+
+
+def test_zip_codes_are_normalised_to_five_digits():
+    assert list(zip5(pd.Series(["12010.0", "2881", " 53201 ", "abc", None]))) == ["12010", "02881", "53201", pd.NA, pd.NA]
+
+
+def test_exclusion_list_and_identical_grids():
+    df = audit_residents()
+    kept, counts = apply_exclusions(df, {"R_1": "zip", "R_2": "quality", "R_x": "pilot"}, "test")
+    assert len(kept) == 7 and counts == {"removed": 2, "by_reason": {"zip": 1, "quality": 1}}
+    assert apply_exclusions(df, None, "test") == (df, None)
+    grid = pd.DataFrame({f"{g}_{i}": ["X"] * 3 for g in ("Q10", "Q11", "Q12", "Q20") for i in (1, 2)})
+    grid.loc[1, ["Q11_2", "Q12_2", "Q20_2"]] = "Y"    # only Q10 identical
+    grid.loc[2, "Q10_1"] = None                       # Q10 not fully answered: not counted as identical
+    assert list(uniform_grids(grid, ["Q10", "Q11", "Q12", "Q18", "Q20"])) == [4, 1, 3]
+
+
+def test_weak_open_answers():
+    weak = [None, "", "n/a", "N/A.", "None", "idk", "I don’t know", "ok", "sdfgh", "xx", "jjjjj", "no"]
+    real = ["safety", "Doctor visits", "Getting to work on time", "cost"]
+    assert all(weak_answer(v) for v in weak), [v for v in weak if not weak_answer(v)]
+    assert not any(weak_answer(v) for v in real), [v for v in real if weak_answer(v)]
+
+
+def quality_residents_df():
+    # a: all weak + very fast; b: all weak + fast + 3 identical grids; c: all weak + fast but only 1 grid;
+    # d: the same weak answer three times + all 5 grids identical (slow); e: real answers + fast + 5 grids
+    grids = {f"{g}_{i}": ["X"] * 5 for g in ("Q10", "Q11", "Q12", "Q18", "Q20") for i in (1, 2)}
+    df = pd.DataFrame({"ResponseId": list("abcde"),
+                       "Duration (in seconds)": [100, 200, 200, 900, 150],
+                       "Q21": ["n/a", "idk", "none", "no", "wheelchair lift"],
+                       "Q22": ["n/a", None, "no", "no", "rides to the clinic"],
+                       "Q23": ["n/a", "ok", "nothing", "no", "talk to tribal leaders"], **grids})
+    df.loc[2, ["Q11_2", "Q12_2", "Q18_2", "Q20_2"]] = "Y"
+    return df
+
+
+def test_quality_rules_remove_only_combined_signs():
+    df = quality_residents_df()
+    report = {}
+    kept = quality_residents(df, report)
+    assert list(kept["ResponseId"]) == ["c", "e"]       # one sign alone (fast, or 5 grids) is not enough
+    assert [s["removed"] for s in report["quality"]["steps"]] == [1, 1, 1]
+    flag, m = review_mask(kept)
+    assert list(m["weak"]) == [3, 0] and list(flag) == [False, True]   # e: very fast, listed for review
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "review.csv"
+        assert write_review_flags(kept, path) == 1
+        text = path.read_text(encoding="utf-8")
+    assert "wheelchair" not in text and "clinic" not in text and "e," in text
+
+
+def test_pilot_responses_before_the_cut_off():
+    from py.clean import PILOT_BEFORE
+    df = pd.DataFrame({"StartDate": ["2026-10-20 14:16:00", "2026-10-26 14:47:00", "2026-10-26 14:57:00"]})
+    report = {}
+    kept = eligible_residents(df, {"drop_pilot": True}, report)
+    assert PILOT_BEFORE == "2026-10-26 14:50" and len(kept) == 1 and report["screening"]["steps"][0]["removed"] == 2
+
+
+def test_rural_zip_list_read_from_the_hrsa_excel_file():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp) / "content" / "response"
+        folder.mkdir(parents=True)
+        pd.DataFrame({"ZIP_CODE": ["02881", "12010"], "STATE": ["RI", "NY"]}).to_excel(
+            folder / "forhp-eligible-zips.xlsx", index=False)
+        assert load_rural_zips(tmp) == {"02881", "12010"}
+        assert load_rural_zips(Path(tmp) / "elsewhere") is None
+        # the USDA RUCA file lists every ZIP; only primary codes 4-10 count, and it is used before FORHP
+        pd.DataFrame({"ZIPCode": ["53201", "53115", "02881", "00001", "99999"],
+                      "PrimaryRUCA": ["1", "4", "7", "10", "99"]}).to_csv(folder / "ruca-2020-zip.csv", index=False)
+        assert load_rural_zips(tmp) == {"53115", "02881", "00001"}
+
+
+def test_appendix_reports_screening_counts_only():
+    rules = {"adults_only": True, "drop_unknown_proxy": True, "community_screen": True, "substantive_only": True}
+    df = audit_residents().assign(secret=[f"free text {i}" for i in range(9)])
+    report = {}
+    kept = eligible_residents(df, rules, report)
+    quality_residents(quality_residents_df(), report)
+    report["quality"]["flagged_for_review"] = 1
+    sc = report["screening"]
+    assert sc["answers"]["E1"] == {"Yes": 7, "No": 1, "(blank)": 1}
+    generated = {"updated": "2026-01-01", "summary": {"residents": len(kept), "providers": 0, "states": 0},
+                 "cleaning": {"resident": {"rows_in_file": 12, "kept": 9, "steps": [], "exclusions": None,
+                                           "screening_removed": 9 - len(kept), "quality_removed": 3,
+                                           "analyzed": len(kept), "screening": sc, "quality": report["quality"]}},
+                 "figures": []}
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "appendix.md"
+        write_appendix(path, generated, rules)
+        text = path.read_text(encoding="utf-8")
+    assert f"| **Removed in total** | **−{9 - len(kept)}** |  |" in text
+    assert "so the ZIP rule was not applied" in text and "not found, not applied" in text
+    assert "## 3. Response quality" in text and "| **Removed in total** | **−3** |  |" in text
+    assert "Low quality (see section 3)" in text
+    for leak in ("free text", "secret", "R_", "12345", "wheelchair", "clinic", "tribal leaders"):
+        assert leak not in text, leak
+
+
+def test_seen_but_unanswered_codes_become_blanks_and_are_counted():
+    df = pd.DataFrame({"Progress": ["100", "0", "100"],                 # a real 0%, not a code
+                       "E1": ["Yes", "-99", "No"],
+                       "Q5": ["Bus,Train", "0", "-99"],                  # multi-select: 0 = nothing ticked
+                       "Q7": ["0", "1–2", "-99"],                       # "0 trips" is a real answer
+                       "E3": ["53201", "0", "12345"],                    # numbers: 0 stays
+                       "Q5_9_TEXT": ["-99", "words", None],              # text boxes are recoded, not counted
+                       "Q9": [None, None, "Car"]})                       # not shown to the first two
+    out = recode_seen_unanswered(df)
+    assert list(out["Progress"]) == ["100", "0", "100"] and list(out["E3"]) == ["53201", "0", "12345"]
+    assert out["E1"].isna().tolist() == [False, True, False] and out["Q5"].isna().tolist() == [False, True, True]
+    assert out["Q7"].tolist()[:2] == ["0", "1–2"] and out["Q7"].isna().tolist() == [False, False, True]
+    assert out["Q5_9_TEXT"].isna().tolist() == [True, False, True]
+    assert list(out["QuestionsSeen"]) == [4, 4, 5] and list(out["SeenUnanswered"]) == [0, 2, 2]
+    summary = skipped_summary(out)
+    assert summary["by_number_skipped"]["0"] == 1 and summary["by_number_skipped"]["1–2"] == 2
+    assert summary["half_or_more_skipped"] == 1
 
 
 def test_single_keeps_order_and_counts_answered_only():
@@ -90,7 +241,7 @@ def test_compare_marks_small_side():
 
 def test_published_figure_has_no_free_text_or_small_counts():
     with tempfile.TemporaryDirectory() as tmp:
-        cfg = dict(SETTINGS, min_n=5)
+        cfg = dict(SETTINGS, min_n=5, min_cell=5)
         cfg["paths"] = dict(SETTINGS["paths"])
         spec = {"id": "test-q5", "section": "residents", "kind": "multi", "survey": "resident",
                 "column": "Q5", "title": "Test", "exclude": ["None of above"]}
@@ -140,7 +291,7 @@ def test_state_map_figure_has_no_coordinates_or_small_counts():
     frames = {"resident": dummy_locations([(30.2671, -97.7431, 12), (39.9612, -82.9988, 3), (43.0731, -89.4012, 6)]),
               "service_provider": dummy_locations([(43.0389, -87.9065, 7), (30.2671, -97.7431, 2)])}
     with tempfile.TemporaryDirectory() as tmp:
-        cfg = merge(SETTINGS, {"paths": {"map_shapes": str(Path(tmp) / "us-states-svg.json")}})
+        cfg = merge(SETTINGS, {"min_cell": 5, "paths": {"map_shapes": str(Path(tmp) / "us-states-svg.json")}})
         spec = {"id": "test-states", "section": "respondents", "kind": "states", "title": "Test"}
         fig = make_states(spec, frames, {"lat": "LocationLatitude", "lon": "LocationLongitude"}, cfg, Path(tmp))
         text = json.dumps(fig)
@@ -225,7 +376,7 @@ def test_compare_gives_combined_resident_and_provider_figures():
     providers = pd.DataFrame({"Q6": ["Medical,Employment"] * 6 + ["Medical"] * 5 + ["Social services"] * 2})
     with tempfile.TemporaryDirectory() as tmp:
         figs = make_compare(spec, {"resident": dummy_residents(), "service_provider": providers}, {},
-                            dict(SETTINGS, min_n=10), Path(tmp))
+                            dict(SETTINGS, min_n=10, min_cell=5), Path(tmp))
         assert [f["id"] for f in figs] == ["compare-trip-types", "compare-trip-types-resident", "compare-trip-types-provider"]
         assert all((Path(tmp) / Path(f["image"]).name).exists() for f in figs)
     assert [f["views"] for f in figs] == [["both"], ["resident"], ["service_provider"]]
@@ -240,13 +391,20 @@ def test_compare_gives_combined_resident_and_provider_figures():
 def test_main_page_bars_never_reveal_a_small_group():
     by_group = {"resident": {"Texas": 40, "Illinois": 30, "Alaska": 2, "Wisconsin": 15},
                 "service_provider": {"Illinois": 2, "Wisconsin": 9}}
-    value, label, grand = bar_rows(by_group, MAP_SETTINGS)
+    value, label, grand = bar_rows(by_group, dict(MAP_SETTINGS, min_cell=5))
     assert grand == 98
     assert value["Texas"] == 40 and label["Texas"].startswith("40 ")      # no hidden group: the total
     assert value["Wisconsin"] == 24                                       # 15 + 9, both shown
     assert value["Illinois"] == 30 and label["Illinois"] == "30 + <5"     # providers 2: not drawn, not added
     assert value["Alaska"] == 0 and label["Alaska"] == "<5"
     assert not any(str(n) in label[s] for s, n in (("Illinois", 32), ("Alaska", 2)))
+
+
+def test_no_threshold_shows_exact_small_counts():
+    by_group = {"resident": {"Oklahoma": 41, "Alaska": 2}, "service_provider": {"Oklahoma": 4}}
+    value, label, grand = bar_rows(by_group, dict(MAP_SETTINGS, min_cell=1))
+    assert value["Oklahoma"] == 45 and "<" not in label["Oklahoma"]
+    assert value["Alaska"] == 2 and "<" not in label["Alaska"]
 
 
 def test_animation_and_bar_chart_share_one_palette():
@@ -268,6 +426,20 @@ def test_page_json_keeps_hand_written_text():
         write_page_json(path, {"figures": []})
         page = json.loads(path.read_text(encoding="utf-8"))
         assert page == {"title": "Kept", "generated": {"figures": []}}
+
+
+def test_resident_state_comes_from_the_reported_zip():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp) / "content" / "response"
+        folder.mkdir(parents=True)
+        pd.DataFrame({"ZIPCode": ["37010", "2881", "99999"], "State": ["TN", "RI", "GU"],
+                      "PrimaryRUCA": ["4", "1", "10"]}).to_csv(folder / "ruca-2020-zip.csv", index=False)
+        lookup = load_zip_states(tmp)
+        assert load_zip_states(Path(tmp) / "elsewhere") is None
+    assert lookup["37010"] == "Tennessee" and lookup["02881"] == "Rhode Island" and pd.isna(lookup["99999"])
+    df = pd.DataFrame({"E3": ["37010", "02881.0", None, "12345", "99999"]})
+    names = states_from_zip(df, lookup)
+    assert list(names.dropna()) == ["Tennessee", "Rhode Island"] and names.isna().sum() == 3
 
 
 if __name__ == "__main__":

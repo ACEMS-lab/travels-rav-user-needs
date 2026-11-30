@@ -34,8 +34,8 @@ from PIL import Image
 
 # Cleaning is shared with py/analyze_survey.py so both pages count the same people.
 # filter_responses and cleaning_steps are re-exported here for older imports.
-from py.clean import (ELIGIBILITY, FILTER, MIN_CELL, clean_responses, cleaning_steps,  # noqa: F401
-                      filter_responses)
+from py.clean import (ELIGIBILITY, FILTER, MIN_CELL, STATE_FROM_ZIP, ZIP_COLUMN,  # noqa: F401
+                      clean_responses, cleaning_steps, filter_responses, load_zip_states, states_from_zip)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -140,14 +140,25 @@ def load_polygons(geojson_path):
 # Responses -> state counts
 # ----------------------------------------------------------------------------
 def assign_states(df, lat_col, lon_col, polys, max_km):
-    """State name for each row, from its latitude/longitude. Returns (Series of names, info dict)."""
+    """
+    State name for each row. Returns (Series of names, info dict).
+    Residents (rows with a reported ZIP column): the state of that ZIP in the USDA RUCA file, as in
+    Dr. Li's analysis. Everyone else, or with STATE_FROM_ZIP off: the approximate latitude/longitude
+    from the internet connection.
+    """
+    lookup = load_zip_states() if STATE_FROM_ZIP and ZIP_COLUMN in df.columns else None
+    if lookup is not None:
+        names = states_from_zip(df, lookup)
+        info = {"rows": len(df), "method": "reported ZIP", "not_placed": int(names.isna().sum())}
+        return names.dropna(), info
     for col in (lat_col, lon_col):
         if col not in df.columns:
             sys.exit(f"Column '{col}' not found. Check the names in `config` in py/load_responses.py.")
     lat = pd.to_numeric(df[lat_col], errors="coerce")
     lon = pd.to_numeric(df[lon_col], errors="coerce")
     ok = lat.between(-90, 90) & lon.between(-180, 180)
-    info = {"rows": len(df), "no_location": int((~ok).sum()), "snapped": 0, "outside": 0}
+    info = {"rows": len(df), "method": "internet location", "no_location": int((~ok).sum()), "snapped": 0,
+            "outside": 0}
 
     pts = gpd.GeoDataFrame({"row": df.index[ok]}, geometry=gpd.points_from_xy(lon[ok], lat[ok]),
                            crs="EPSG:4326")
@@ -176,8 +187,11 @@ def count_by_group(frames, lat_col, lon_col, polys, max_km, valid_states):
         names, info = assign_states(df, lat_col, lon_col, polys, max_km)
         names = names[names != "Puerto Rico"]
         out[group] = {state: int(n) for state, n in names.value_counts().items()}
-        print(f"    {group}: placed {len(names)}; no coordinates {info['no_location']}; "
-              f"snapped from just offshore {info['snapped']}; outside the US {info['outside']}")
+        if info["method"] == "reported ZIP":
+            print(f"    {group}: placed {len(names)} by reported ZIP; no state for the ZIP {info['not_placed']}")
+        else:
+            print(f"    {group}: placed {len(names)} by internet location; no coordinates {info['no_location']}; "
+                  f"snapped from just offshore {info['snapped']}; outside the US {info['outside']}")
         unknown = [st for st in out[group] if st not in valid_states]
         if unknown:
             sys.exit(f"Unexpected area names: {unknown}")

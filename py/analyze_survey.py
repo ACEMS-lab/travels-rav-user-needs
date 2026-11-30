@@ -16,7 +16,8 @@ What to report is chosen in SETTINGS["charts"]. Each entry names a question and 
     multi    "select all that apply"            -> share selecting each option
     grid     a matrix such as Q10_1..Q10_12     -> share giving one of the "top" answers, per item
     compare  the same topic in both surveys     -> residents and providers side by side
-    states   approximate location by state      -> counts per state, by group
+    states   respondents by state               -> counts per state, by group (residents by reported ZIP,
+                                                   providers by approximate internet location)
 """
 import copy
 import json
@@ -36,6 +37,7 @@ from matplotlib.patheffects import withStroke
 from py.load_responses import CHOICE_TEXT_CHECK, check_choice_text
 # Cleaning is shared with the main page (py/generate_animation.py), so both count the same people.
 # eligible_residents is re-exported here for older imports.
+from py.appendix import write_appendix
 from py.clean import ELIGIBILITY, MIN_CELL, clean_responses, eligible_residents  # noqa: F401
 from py.generate_animation import (SETTINGS as MAP_SETTINGS, assign_states, build_map, ensure_geojson,
                                    filter_responses, load_polygons, merge, resolve)
@@ -106,6 +108,7 @@ SETTINGS = {
         "codebook": "content/response/question_codebook.json",
         "charts_dir": "content/images/charts",
         "json": "content/survey_results.json",
+        "appendix": "appendix.md",                   # cleaning and count tables, rewritten on every run
         "image_prefix": "content/images/charts/",     # how the page refers to the figures
         # State outlines for the interactive map, already projected to SVG coordinates (no survey data in it)
         "map_shapes": "content/map/us-states-svg.json",
@@ -119,7 +122,7 @@ SETTINGS = {
     "charts": [
         # ---- who responded ----
         {"id": "responses-by-state", "section": "overview", "kind": "states", "wide": True,
-         "title": "Approximate location of respondents by state"},
+         "title": "Respondents by state"},
         {"id": "resident-community-type", "section": "overview", "kind": "single", "survey": "resident",
          "column": "E4", "title": "Type of community residents live in",
          "order": ["Rural area or countryside", "Small town", "Suburban area", "Urban or city area"]},
@@ -600,7 +603,9 @@ def draw_state_map(results, cfg, path):
 
     def size(g, state):
         c = counts[g].get(state, 0)
-        return area(c) if c >= cfg["min_cell"] else ring_area
+        if c >= cfg["min_cell"]:
+            return max(area(c), ring_area) if c > 0 else 0   # exact small counts keep a visible minimum size
+        return ring_area
 
     f, ax = plt.subplots(figsize=(F["width_in"], M["panel_in"] + 1.3), dpi=100, facecolor=C["surface"])
     ax.set_facecolor(C["surface"])
@@ -612,7 +617,8 @@ def draw_state_map(results, cfg, path):
     # Draw big circles first so smaller ones stay on top; residents left / providers right when paired
     marks = [(g, s, c) for g in groups for s, c in counts[g].items() if c > 0]
     marks.sort(key=lambda m: -size(m[0], m[1]))
-    labels = {g: sorted([s for s, c in counts[g].items() if c >= cfg["min_cell"]],
+    label_min = max(cfg["min_cell"], 10)            # a number is printed only in a circle big enough to hold it
+    labels = {g: sorted([s for s, c in counts[g].items() if c >= label_min],
                         key=lambda s: -counts[g][s])[:3] for g in groups}
     for g, s, c in marks:
         other = [o for o in groups if o != g and counts[o].get(s, 0) > 0]
@@ -623,7 +629,7 @@ def draw_state_map(results, cfg, path):
         tr = offset_copy(ax.transData, fig=f, x=dx, y=0, units="points")
         p = states.loc[s, "pt"]
         if c >= cfg["min_cell"]:
-            ax.scatter([p.x], [p.y], s=area(c), color=C[g], alpha=0.7, edgecolor=C["surface"],
+            ax.scatter([p.x], [p.y], s=size(g, s), color=C[g], alpha=0.7, edgecolor=C["surface"],
                        linewidth=0.8, zorder=3, transform=tr)
             if s in labels[g]:
                 ax.text(p.x, p.y, f"{c:,}", ha="center", va="center", fontsize=F["font_pt"] - 3, weight="bold",
@@ -684,7 +690,7 @@ def draw_state_map(results, cfg, path):
     key.text(0.5, 0.95, "Responses per state (circle area)", ha="center", va="top",
              fontsize=F["font_pt"] - 2, color=C["ink"])
     items = ([(area(v), f"{v:,}", "none") for v in M["legend_values"]]
-             + [(ring_area, f"fewer than {cfg['min_cell']}", C["ink_secondary"])])
+             + ([(ring_area, f"fewer than {cfg['min_cell']}", C["ink_secondary"])] if cfg["min_cell"] > 1 else []))
     for i, (sz, text, face) in enumerate(items):
         x = 0.08 + i * 0.25
         key.scatter([x], [0.35], s=sz, facecolor=face, edgecolor=C["ink_secondary"], linewidth=0.9,
@@ -798,7 +804,7 @@ def make_states(spec, frames, columns, cfg, out_dir):
             counts = {x["label"]: x["count"] for x in r["rows"]}
             c = (sum(v for k, v in counts.items() if k not in ranked) if state == "All other states"
                  else counts.get(state, 0))
-            row[g] = {"count": c if c >= cfg["min_cell"] else None}
+            row[g] = {"count": c if c == 0 or c >= cfg["min_cell"] else None}   # 0 is shown as 0, not "<5"
         rows.append(row)
     image = out_dir / f"{spec['id']}.png"
     draw_state_map(results, cfg, image)                 # static PNG: fallback when the browser map fails
@@ -850,7 +856,8 @@ def analyze_survey(resident_response, service_provider_response, columns, settin
     check_choice_text(resident_response, "resident", CHOICE_TEXT_CHECK["resident"])
     check_choice_text(service_provider_response, "service provider", CHOICE_TEXT_CHECK["service provider"])
     # Same cleaning as the main page (py/clean.py); "cleaning" holds only counts, saved for the record
-    cleaned, cleaning = clean_responses(resident_response, service_provider_response, cfg["filter"], cfg["eligibility"])
+    cleaned, cleaning = clean_responses(resident_response, service_provider_response, cfg["filter"], cfg["eligibility"],
+                                        write_review=True)
     resident, provider = cleaned["resident"], cleaned["service_provider"]
     frames = {"resident": resident, "service_provider": provider}
 
@@ -891,4 +898,7 @@ def analyze_survey(resident_response, service_provider_response, columns, settin
     }
     write_page_json(resolve(paths["json"]), generated)
     print(f"Wrote {resolve(paths['json'])} ({len(figures)} figures)")
+    if paths.get("appendix"):
+        write_appendix(resolve(paths["appendix"]), generated, cfg["eligibility"])
+        print(f"Wrote {resolve(paths['appendix'])}")
     return generated

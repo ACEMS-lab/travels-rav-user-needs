@@ -106,7 +106,7 @@ const StateMap = (() => {
     const svg = el("svg", {
       viewBox: "-8 " + -PAD_TOP + " " + VB_W + " " + (H + PAD_TOP + PAD_BOTTOM),
       role: "group",
-      "aria-label": "Map of approximate respondent locations by state. Use the arrow keys to move between states.",
+      "aria-label": "Map of respondents by state.Use the arrow keys to move between states.",
     });
     stage.prepend(svg);
     const layer = name => el("g", { class: name }, svg);
@@ -136,7 +136,7 @@ const StateMap = (() => {
     // ---- circle sizes: area proportional to count, one scale for all groups and modes ----
     const radius = v => (S.max_pt / 2) * PT * Math.sqrt(v / S.top);
     const SMALL = Math.max((S.small_pt / 2) * PT, 4);     // "<5": small dot filled with the group color
-    const markR = (g, s) => (s[g.id] === null ? SMALL : s[g.id] > 0 ? radius(s[g.id]) : 0);
+    const markR = (g, s) => (s[g.id] === null ? SMALL : s[g.id] > 0 ? Math.max(radius(s[g.id]), SMALL) : 0);
 
     // ---- size key, beside the map. Drawn in screen pixels at the map's current scale, so its
     // circles match the map's circles while its text stays readable at any width ----
@@ -168,10 +168,14 @@ const StateMap = (() => {
             "stroke-dasharray": "2 2" }, keySvg);
           w = Math.max(w, label(lx, top, fmt(v)));
         });
-        const y = base + 16;
-        el("circle", { cx: 2 + dot, cy: y, r: dot, fill: C.ink_secondary }, keySvg);
-        w = Math.max(w, label(2 + 2 * dot + 6, y, "fewer than " + min));
-        h = y + 9;
+        if (min > 1) {      // "fewer than 5" entry only when small counts are hidden
+          const y = base + 16;
+          el("circle", { cx: 2 + dot, cy: y, r: dot, fill: C.ink_secondary }, keySvg);
+          w = Math.max(w, label(2 + 2 * dot + 6, y, "fewer than " + min));
+          h = y + 9;
+        } else {
+          h = base + 2;
+        }
       } else {
         // Small screens: one row, smallest first
         let x = 2;
@@ -181,8 +185,12 @@ const StateMap = (() => {
           ring(x + r, cy, r);
           x = label(x + 2 * r + 4, cy, fmt(v)) + 14;
         });
-        el("circle", { cx: x + dot, cy, r: dot, fill: C.ink_secondary }, keySvg);
-        w = label(x + 2 * dot + 4, cy, "fewer than " + min);
+        if (min > 1) {
+          el("circle", { cx: x + dot, cy, r: dot, fill: C.ink_secondary }, keySvg);
+          w = label(x + 2 * dot + 4, cy, "fewer than " + min);
+        } else {
+          w = x - 14;
+        }
         h = 2 * cy;
       }
       keySvg.setAttribute("width", Math.ceil(w + 2));
@@ -230,7 +238,7 @@ const StateMap = (() => {
       });
       // Big circles first so small ones stay visible; "<5" rings on top of everything
       marks.sort((a, b) => (a.s[a.g.id] === null) - (b.s[b.g.id] === null) || b.r - a.r);
-      const top3 = Object.fromEntries(active.map(g => [g.id, map.states.filter(s => s[g.id] >= min)
+      const top3 = Object.fromEntries(active.map(g => [g.id, map.states.filter(s => s[g.id] >= Math.max(min, 10))   // numbers only in circles big enough to hold them
         .sort((a, b) => b[g.id] - a[g.id]).slice(0, 3).map(s => s.name)]));
       marks.forEach(m => {
         const hidden = m.s[m.g.id] === null;
