@@ -142,7 +142,11 @@ function renderFooter(f) {
     "<p>" + esc(f.before) +
     '<a href="' + esc(f.linkUrl) + '" target="_blank" rel="noopener">' + esc(f.linkLabel) + "</a>" +
     esc(f.after) + "</p>" +
-    '<p class="small">© ' + new Date().getFullYear() + " " + esc(f.copyright) + "</p>";
+    '<p class="small">© ' + new Date().getFullYear() + " " + esc(f.copyright) + "</p>" +
+    // Privacy note about the visitor count; the link is shown only when "linkUrl" is filled in content/site.json
+    (f.privacy && f.privacy.text ? '<p class="small">' + esc(f.privacy.text) +
+      (f.privacy.linkUrl ? ' <a href="' + esc(f.privacy.linkUrl) + '" target="_blank" rel="noopener">' +
+        esc(f.privacy.linkLabel || "Privacy statement") + "</a>" : "") + "</p>" : "");
 }
 
 // Picks a column layout that fits the number of cards (see .grid.two/.three/.four in style.css)
