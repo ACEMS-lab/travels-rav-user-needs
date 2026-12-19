@@ -146,7 +146,24 @@ function renderFooter(f) {
     // Privacy note about the visitor count; the link is shown only when "linkUrl" is filled in content/site.json
     (f.privacy && f.privacy.text ? '<p class="small">' + esc(f.privacy.text) +
       (f.privacy.linkUrl ? ' <a href="' + esc(f.privacy.linkUrl) + '" target="_blank" rel="noopener">' +
-        esc(f.privacy.linkLabel || "Privacy statement") + "</a>" : "") + "</p>" : "");
+        esc(f.privacy.linkLabel || "Privacy statement") + "</a>" : "") + "</p>" : "") +
+    (f.visitors && f.visitors.url ? '<p class="small visit-count" id="visitCount" hidden></p>' : "");
+  if (f.visitors && f.visitors.url) showVisitCount(f.visitors);
+}
+
+// Total visits from GoatCounter ("Allow adding visitor counts on your website" must be on in its settings).
+// The line stays hidden if the count cannot be loaded (setting off, offline, or the page opened from disk).
+function showVisitCount(v) {
+  if (location.protocol === "file:") return;
+  fetch(v.url)
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(d => {
+      const el = document.getElementById("visitCount");
+      if (!el || d.count == null) return;
+      el.textContent = (v.label ? v.label + " " : "") + String(d.count).trim();
+      el.hidden = false;
+    })
+    .catch(() => {});
 }
 
 // Picks a column layout that fits the number of cards (see .grid.two/.three/.four in style.css)

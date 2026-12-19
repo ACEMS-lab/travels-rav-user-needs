@@ -45,6 +45,10 @@
       { "src": "content/images/logo/acemslab-logo-white-text.png", "alt": "ACEMS Lab", "href": "https://acemslab.com", "height": 82 }
     ],
     "copyright": "University of Wisconsin–Milwaukee, ACEMS Lab.",
+    "visitors": {
+      "label": "Site visits:",
+      "url": "https://naarayanraai2.goatcounter.com/counter/TOTAL.json"
+    },
     "privacy": {
       "text": "This site counts visits with GoatCounter, which uses no cookies and collects no personal information.",
       "linkLabel": "",
