@@ -75,6 +75,8 @@ SETTINGS = {
 
     "min_cell": MIN_CELL,   # small-group threshold, set in py/clean.py (shared with the main page)
     "min_n": 10,      # a figure is skipped when fewer people answered the question
+    # "US states" at the top of the results page: None = exact (49, as in Dr. Li's report); 5 = "45+"
+    "states_round_to": None,
 
     "groups": {"resident": "residents", "service_provider": "service providers"},
 
@@ -295,7 +297,7 @@ def round_down_label(n, step=5):
 def summary_counts(frames, columns, cfg):
     """
     The "Until now" numbers at the top of the page: exact resident and provider counts, and the number
-    of distinct US states with at least one response, rounded down to 5 ("40+").
+    of distinct US states with at least one response (exact, or rounded down as set in "states_round_to").
     Uses the same filtered frames as every figure. Only counts leave this function.
     DC and Puerto Rico are not states, so they are not counted.
     """
@@ -308,7 +310,9 @@ def summary_counts(frames, columns, cfg):
         names, _ = assign_states(df, columns["lat"], columns["lon"], polys, max_km)
         states |= set(names) - {"Puerto Rico", "District of Columbia"}
     return {"residents": len(frames["resident"]), "providers": len(frames["service_provider"]),
-            "states": len(states), "states_label": round_down_label(len(states))}
+            "states": len(states),
+            "states_label": (round_down_label(len(states), cfg["states_round_to"]) if cfg.get("states_round_to")
+                             else str(len(states)))}
 
 
 def completion_minutes(df, start="StartDate", end="EndDate"):

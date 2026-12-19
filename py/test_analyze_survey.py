@@ -15,7 +15,7 @@ from py.analyze_survey import (compare_rows, completion_minutes, count_grid, cou
                                state_map_counts, summary_counts,
                                suppress, write_page_json)
 from py.appendix import write_appendix
-from py.clean import (apply_exclusions, load_rural_zips, load_zip_states, quality_residents, review_mask,
+from py.clean import (apply_approved, apply_exclusions, load_rural_zips, load_zip_states, quality_residents, review_mask,
                       skipped_summary, states_from_zip, uniform_grids, weak_answer, write_review_flags, zip5)
 from py.generate_animation import SETTINGS as MAP_SETTINGS, bar_rows, filter_responses, merge, state_palette
 from py.load_responses import HAS_IP_COLUMN, _read, check_choice_text, recode_seen_unanswered
@@ -440,6 +440,19 @@ def test_resident_state_comes_from_the_reported_zip():
     df = pd.DataFrame({"E3": ["37010", "02881.0", None, "12345", "99999"]})
     names = states_from_zip(df, lookup)
     assert list(names.dropna()) == ["Tennessee", "Rhode Island"] and names.isna().sum() == 3
+
+
+def test_approved_list_picks_rows_by_record_number_and_checks_the_aid():
+    raw = pd.DataFrame({"aid": ["a1", "a2", "a3", "a4"], "Q4": ["x", "y", "z", "w"]})
+    approved = pd.DataFrame({"aid": ["a4", "a2"], "source_record": ["4", "2"]})
+    assert list(apply_approved(raw, approved)["aid"]) == ["a2", "a4"]
+    for bad in (pd.DataFrame({"aid": ["a3"], "source_record": ["2"]}),      # aid differs: another export
+                pd.DataFrame({"aid": ["a9"], "source_record": ["9"]})):     # row not in this export
+        try:
+            apply_approved(raw, bad)
+            raise AssertionError("should stop")
+        except SystemExit:
+            pass
 
 
 if __name__ == "__main__":

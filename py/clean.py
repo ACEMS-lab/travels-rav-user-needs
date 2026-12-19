@@ -17,6 +17,8 @@ Steps, in order (each can be switched off in FILTER / ELIGIBILITY below):
   6. residents only: the audit's quality rules (weak open answers with a very short duration or identical
      answers across the rating grids). The open answers are read only to decide "weak or not".
      Other suspicious responses are listed in content/response/review_flags.csv for a person to decide.
+  7. residents only: when Dr. Li's reviewed list (AUDIT_FILES["approved"]) exists, exactly the responses on
+     it are counted instead; steps 4-6 are then a cross-check, and how far they agree goes in the report.
 The report holds only counts (how many rows each step removed), never rows.
 """
 import re
@@ -57,7 +59,15 @@ AUDIT_FILES = {
     "review_flags": "content/response/review_flags.csv",
     # state of each ZIP code: the "State" column of the same USDA ERS 2020 ZIP RUCA file
     "zip_states": "content/response/ruca-2020-zip.csv",
+    # Dr. Li's final, reviewed list of approved residents (sheet "Validated responses": aid, source_record)
+    "approved": "content/response/TRAVELS_Resident_Clean_1014.xlsx",
 }
+
+# Residents: when the approved list exists, exactly the responses on it are counted (the review is complete,
+# 2026-12-19). The rules below still run, as a cross-check reported in appendix.md.
+# False = count the residents the rules keep, as before.
+USE_APPROVED_LIST = True
+APPROVED_SHEET = "Validated responses"
 
 # Where a resident is counted on the state maps: the state of the ZIP code they reported (E3), looked up
 # in the USDA ERS 2020 ZIP RUCA file, as in Dr. Li's analysis ("state assigned from the reported ZIP").
@@ -254,6 +264,36 @@ def load_zip_states(root=None):
 def states_from_zip(df, lookup):
     """State name of each row's reported ZIP (ZIP_COLUMN); NA when blank or not in the lookup."""
     return zip5(df[ZIP_COLUMN]).map(lookup).astype("string")
+
+
+def load_approved(root=None):
+    """Dr. Li's approved residents as a DataFrame with aid and source_record, or None when missing."""
+    path = (PROJECT_ROOT if root is None else Path(root)) / AUDIT_FILES["approved"]
+    if not path.exists():
+        print(f"  note: {AUDIT_FILES['approved']} not found, so residents are chosen by the rules")
+        return None
+    t = pd.read_excel(path, sheet_name=APPROVED_SHEET, dtype=str, usecols=["aid", "source_record"])
+    return t.assign(aid=t["aid"].astype("string").str.strip())
+
+
+def apply_approved(raw, approved):
+    """
+    The raw rows on the approved list. source_record is the row's number among the data rows of the
+    export (1 = first response); each row's aid must agree, or the run stops, because a different export
+    would silently count the wrong people.
+    """
+    pos = pd.to_numeric(approved["source_record"], errors="coerce") - 1
+    ok = pos.between(0, len(raw) - 1)
+    aid = raw["aid"].astype("string").str.strip() if "aid" in raw.columns else None
+    if aid is None or not ok.all():
+        raise SystemExit("The approved list does not fit this resident export (missing aid column or rows). "
+                         "Use the export the list was made from.")
+    pos = pos.astype(int)
+    mismatch = int((aid.iloc[pos].values != approved["aid"].values).sum())
+    if mismatch:
+        raise SystemExit(f"The approved list does not match this resident export: {mismatch} rows have a "
+                         "different aid. Use the export the list was made from, or ask Dr. Li for an updated list.")
+    return raw.iloc[sorted(pos)]
 
 
 def apply_exclusions(df, exclusions, label):
@@ -459,6 +499,19 @@ def clean_responses(resident_df, service_provider_df, flt=None, eligibility=None
     report["resident"]["analyzed"] = len(resident)
     flagged = write_review_flags(resident) if write_review else int(review_mask(resident)[0].sum())
     report["resident"]["quality"]["flagged_for_review"] = flagged
+
+    approved = load_approved(root) if USE_APPROVED_LIST else None
+    if approved is not None:
+        final = apply_approved(resident_df, approved)
+        by_rules, on_list = set(resident.index), set(final.index)
+        report["resident"]["approved_list"] = {
+            "file": Path(AUDIT_FILES["approved"]).name, "approved": len(final), "by_rules": len(by_rules),
+            "both": len(by_rules & on_list), "rules_only": len(by_rules - on_list),
+            "list_only": len(on_list - by_rules)}
+        print(f"  resident: counting the {len(final)} on the approved list "
+              f"(the rules keep {len(by_rules)}; {len(by_rules & on_list)} on both)")
+        resident = final
+        report["resident"]["analyzed"] = len(resident)
 
     provider = filter_responses(service_provider_df, "service provider", flt, report["service_provider"])
     provider, report["service_provider"]["exclusions"] = apply_exclusions(provider, exclusions, "service provider")

@@ -95,14 +95,14 @@
     }
   ],
   "generated": {
-    "updated": "2026-11-30",
-    "version": "20261130003133",
+    "updated": "2026-12-19",
+    "version": "20261219144324",
     "filter": "Finished responses only. Not a random sample, so results do not represent all rural residents or providers.",
     "summary": {
-      "residents": 1021,
+      "residents": 1014,
       "providers": 55,
       "states": 49,
-      "states_label": "45+"
+      "states_label": "49"
     },
     "cleaning": {
       "resident": {
@@ -242,14 +242,22 @@
           "flagged_for_review": 72
         },
         "quality_removed": 22,
-        "analyzed": 1021,
+        "analyzed": 1014,
+        "approved_list": {
+          "file": "TRAVELS_Resident_Clean_1014.xlsx",
+          "approved": 1014,
+          "by_rules": 1021,
+          "both": 1004,
+          "rules_only": 17,
+          "list_only": 10
+        },
         "skipped": {
-          "responses": 1021,
+          "responses": 1014,
           "by_number_skipped": {
-            "0": 719,
-            "1–2": 230,
+            "0": 720,
+            "1–2": 223,
             "3–5": 47,
-            "6–10": 20,
+            "6–10": 19,
             "11 or more": 5
           },
           "median_seen": 74.0,
@@ -304,15 +312,15 @@
     },
     "completion_minutes": {
       "residents": {
-        "n": 1001,
-        "min": 1.8,
-        "p10": 4.7,
+        "n": 996,
+        "min": 2.5,
+        "p10": 4.8,
         "p25": 6.0,
         "median": 8.1,
         "p75": 11.6,
         "p90": 16.5,
         "max": 297.3,
-        "mean": 10.8
+        "mean": 10.9
       },
       "service providers": {
         "n": 55,
@@ -337,7 +345,7 @@
               "label": "Residents",
               "unit": "residents",
               "short": "Residents",
-              "n": 1021,
+              "n": 1014,
               "color": "#1a1a1a"
             },
             {
@@ -374,16 +382,16 @@
             {
               "name": "Arkansas",
               "code": "AR",
-              "resident": 35,
+              "resident": 36,
               "service_provider": 0,
-              "total": 35
+              "total": 36
             },
             {
               "name": "California",
               "code": "CA",
-              "resident": 27,
+              "resident": 26,
               "service_provider": 0,
-              "total": 27
+              "total": 26
             },
             {
               "name": "Colorado",
@@ -395,9 +403,9 @@
             {
               "name": "Connecticut",
               "code": "CT",
-              "resident": 1,
+              "resident": 2,
               "service_provider": 0,
-              "total": 1
+              "total": 2
             },
             {
               "name": "Delaware",
@@ -416,16 +424,16 @@
             {
               "name": "Florida",
               "code": "FL",
-              "resident": 18,
+              "resident": 19,
               "service_provider": 0,
-              "total": 18
+              "total": 19
             },
             {
               "name": "Georgia",
               "code": "GA",
-              "resident": 44,
+              "resident": 43,
               "service_provider": 0,
-              "total": 44
+              "total": 43
             },
             {
               "name": "Hawaii",
@@ -465,9 +473,9 @@
             {
               "name": "Kansas",
               "code": "KS",
-              "resident": 19,
+              "resident": 20,
               "service_provider": 0,
-              "total": 19
+              "total": 20
             },
             {
               "name": "Kentucky",
@@ -479,16 +487,16 @@
             {
               "name": "Louisiana",
               "code": "LA",
-              "resident": 28,
+              "resident": 26,
               "service_provider": 0,
-              "total": 28
+              "total": 26
             },
             {
               "name": "Maine",
               "code": "ME",
-              "resident": 12,
+              "resident": 13,
               "service_provider": 0,
-              "total": 12
+              "total": 13
             },
             {
               "name": "Maryland",
@@ -528,9 +536,9 @@
             {
               "name": "Missouri",
               "code": "MO",
-              "resident": 38,
+              "resident": 37,
               "service_provider": 0,
-              "total": 38
+              "total": 37
             },
             {
               "name": "Montana",
@@ -577,16 +585,16 @@
             {
               "name": "New York",
               "code": "NY",
-              "resident": 27,
+              "resident": 24,
               "service_provider": 0,
-              "total": 27
+              "total": 24
             },
             {
               "name": "North Carolina",
               "code": "NC",
-              "resident": 60,
+              "resident": 57,
               "service_provider": 0,
-              "total": 60
+              "total": 57
             },
             {
               "name": "North Dakota",
@@ -612,16 +620,16 @@
             {
               "name": "Oregon",
               "code": "OR",
-              "resident": 17,
+              "resident": 16,
               "service_provider": 0,
-              "total": 17
+              "total": 16
             },
             {
               "name": "Pennsylvania",
               "code": "PA",
-              "resident": 47,
+              "resident": 46,
               "service_provider": 0,
-              "total": 47
+              "total": 46
             },
             {
               "name": "Rhode Island",
@@ -633,9 +641,9 @@
             {
               "name": "South Carolina",
               "code": "SC",
-              "resident": 21,
+              "resident": 22,
               "service_provider": 0,
-              "total": 21
+              "total": 22
             },
             {
               "name": "South Dakota",
@@ -654,9 +662,9 @@
             {
               "name": "Texas",
               "code": "TX",
-              "resident": 63,
+              "resident": 64,
               "service_provider": 0,
-              "total": 63
+              "total": 64
             },
             {
               "name": "Utah",
@@ -675,9 +683,9 @@
             {
               "name": "Virginia",
               "code": "VA",
-              "resident": 26,
+              "resident": 25,
               "service_provider": 0,
-              "total": 26
+              "total": 25
             },
             {
               "name": "Washington",
@@ -729,7 +737,7 @@
             "figure_width_pt": 460.8,
             "max_pt": 34,
             "small_pt": 4.5,
-            "top": 63,
+            "top": 64,
             "legend_values": [
               10,
               50,
@@ -808,12 +816,12 @@
             ],
             [
               "Texas",
-              "63",
+              "64",
               "0"
             ],
             [
               "North Carolina",
-              "60",
+              "57",
               "0"
             ],
             [
@@ -828,12 +836,12 @@
             ],
             [
               "Pennsylvania",
-              "47",
+              "46",
               "0"
             ],
             [
               "Georgia",
-              "44",
+              "43",
               "0"
             ],
             [
@@ -848,12 +856,12 @@
             ],
             [
               "Missouri",
-              "38",
+              "37",
               "0"
             ],
             [
               "All other states",
-              "563",
+              "561",
               "17"
             ]
           ]
@@ -874,7 +882,7 @@
         ],
         "image": "content/images/charts/resident-community-type.png",
         "alt": "Bar chart of type of community residents live in. Highest: Rural area or countryside (64%).",
-        "caption": "Share of residents who answered (n = 1,011).",
+        "caption": "Share of residents who answered (n = 1,004).",
         "table": {
           "columns": [
             "Answer",
@@ -890,7 +898,7 @@
             [
               "Small town",
               "36%",
-              366
+              359
             ]
           ]
         },
@@ -971,8 +979,8 @@
           "resident"
         ],
         "image": "content/images/charts/resident-trip-difficulty.png",
-        "alt": "Bar chart of how often residents have difficulty getting where they need to go. Highest: Never (37%).",
-        "caption": "Share of residents who answered (n = 1,001).",
+        "alt": "Bar chart of how often residents have difficulty getting where they need to go. Highest: Never (38%).",
+        "caption": "Share of residents who answered (n = 996).",
         "table": {
           "columns": [
             "Answer",
@@ -982,18 +990,18 @@
           "rows": [
             [
               "Never",
-              "37%",
-              374
+              "38%",
+              377
             ],
             [
               "Rarely",
               "31%",
-              313
+              309
             ],
             [
               "Sometimes",
               "21%",
-              210
+              206
             ],
             [
               "Often",
@@ -1021,7 +1029,7 @@
         ],
         "image": "content/images/charts/resident-difficult-trips.png",
         "alt": "Bar chart of trips that are most difficult. Highest: Medical appointments (36%).",
-        "caption": "Share of residents who answered (n = 1,011). More than one answer was allowed, so shares add up to more than 100%. 39% chose \"None of above\" (not shown).",
+        "caption": "Share of residents who answered (n = 1,005). More than one answer was allowed, so shares add up to more than 100%. 39% chose \"None of above\" (not shown).",
         "table": {
           "columns": [
             "Answer",
@@ -1032,42 +1040,42 @@
             [
               "Medical appointments",
               "36%",
-              369
+              365
             ],
             [
               "Grocery/pharmacy",
-              "32%",
-              324
+              "31%",
+              315
             ],
             [
               "Work",
               "19%",
-              193
+              189
             ],
             [
               "Social/religious/community activities",
               "12%",
-              124
+              122
             ],
             [
               "Government/social services",
-              "7%",
-              67
+              "6%",
+              65
             ],
             [
               "School/education",
-              "6%",
-              60
+              "5%",
+              55
             ],
             [
               "Connecting to bus/transit",
               "5%",
-              49
+              48
             ],
             [
               "Tribal/community services",
               "2%",
-              22
+              19
             ]
           ]
         },
@@ -1085,7 +1093,7 @@
         ],
         "image": "content/images/charts/resident-difficulty-reasons.png",
         "alt": "Bar chart of main reasons these trips are difficult. Highest: Cost (49%).",
-        "caption": "Share of residents who answered (n = 622). More than one answer was allowed, so shares add up to more than 100%.",
+        "caption": "Share of residents who answered (n = 613). More than one answer was allowed, so shares add up to more than 100%.",
         "table": {
           "columns": [
             "Answer",
@@ -1096,42 +1104,42 @@
             [
               "Cost",
               "49%",
-              307
+              302
             ],
             [
               "No public transportation nearby",
-              "36%",
-              227
+              "37%",
+              226
             ],
             [
               "Trip is too far",
               "36%",
-              221
+              218
             ],
             [
               "Weather/snow/ice",
               "17%",
-              108
+              107
             ],
             [
               "Service does not run when needed",
-              "16%",
-              98
+              "15%",
+              94
             ],
             [
               "Need to schedule too far in advance",
               "14%",
-              88
+              86
             ],
             [
               "Lack of sidewalks or a safe pickup area",
               "9%",
-              55
+              54
             ],
             [
               "Need physical assistance",
               "9%",
-              54
+              53
             ],
             [
               "Need a caregiver to help arrange the trip",
@@ -1158,8 +1166,8 @@
           "resident"
         ],
         "image": "content/images/charts/resident-av-likelihood.png",
-        "alt": "Bar chart of likelihood of using a rural av service. Highest: Likely (29%).",
-        "caption": "Share of residents who answered (n = 1,007).",
+        "alt": "Bar chart of likelihood of using a rural av service. Highest: Likely (28%).",
+        "caption": "Share of residents who answered (n = 1,000).",
         "table": {
           "columns": [
             "Answer",
@@ -1175,22 +1183,22 @@
             [
               "Unlikely",
               "11%",
-              107
+              106
             ],
             [
               "Neither likely nor unlikely",
               "24%",
-              246
+              244
             ],
             [
               "Likely",
-              "29%",
-              288
+              "28%",
+              285
             ],
             [
               "Very likely",
               "16%",
-              161
+              160
             ]
           ]
         },
@@ -1208,7 +1216,7 @@
         ],
         "image": "content/images/charts/resident-feature-importance.png",
         "alt": "Bar chart of av service features rated very important or essential. Highest: Reliable pickup time (46%).",
-        "caption": "Share of residents who answered (n = 1,007–1,015). Each item was rated separately; n varies slightly by item.",
+        "caption": "Share of residents who answered (n = 1,000–1,008). Each item was rated separately; n varies slightly by item.",
         "table": {
           "columns": [
             "Answer",
@@ -1219,62 +1227,62 @@
             [
               "Reliable pickup time",
               "46%",
-              470
+              467
             ],
             [
               "Clear arrival and destination announcements",
-              "38%",
-              380
+              "37%",
+              373
             ],
             [
               "Same-day rides",
               "35%",
-              356
+              352
             ],
             [
               "Pre-scheduled rides",
               "34%",
-              341
+              337
             ],
             [
               "Smartphone app booking",
               "31%",
-              316
+              310
             ],
             [
               "Emergency help button",
               "31%",
-              312
+              307
             ],
             [
               "Door-to-door service",
-              "29%",
-              289
+              "28%",
+              286
             ],
             [
               "Common pickup points",
               "26%",
-              265
+              262
             ],
             [
               "Human support during the ride",
-              "26%",
-              259
+              "25%",
+              254
             ],
             [
               "Phone-based booking",
               "25%",
-              248
+              247
             ],
             [
               "Wheelchair-accessible vehicles",
               "22%",
-              218
+              217
             ],
             [
               "Caregiver booking",
               "19%",
-              196
+              193
             ]
           ]
         },
@@ -1292,7 +1300,7 @@
         ],
         "image": "content/images/charts/resident-willing-conditions.png",
         "alt": "Bar chart of willing or very willing to ride an av, by condition. Highest: With a trained operator in the vehicle (55%).",
-        "caption": "Share of residents who answered (n = 1,004–1,017). Each item was rated separately; n varies slightly by item.",
+        "caption": "Share of residents who answered (n = 997–1,011). Each item was rated separately; n varies slightly by item.",
         "table": {
           "columns": [
             "Answer",
@@ -1303,32 +1311,32 @@
             [
               "With a trained operator in the vehicle",
               "55%",
-              557
+              552
             ],
             [
               "As a private ride",
               "47%",
-              473
+              470
             ],
             [
               "As a shared ride with other passengers",
               "36%",
-              365
+              360
             ],
             [
               "With no driver, but an emergency call button",
-              "35%",
-              353
+              "34%",
+              346
             ],
             [
               "With no driver, but live remote support",
-              "33%",
-              331
+              "32%",
+              323
             ],
             [
               "With no driver or live support",
-              "24%",
-              244
+              "23%",
+              236
             ]
           ]
         },
@@ -1346,7 +1354,7 @@
         ],
         "image": "content/images/charts/resident-comfort.png",
         "alt": "Bar chart of what would make riding an av more comfortable. Highest: Human operator onboard (53%).",
-        "caption": "Share of residents who answered (n = 1,008). More than one answer was allowed, so shares add up to more than 100%.",
+        "caption": "Share of residents who answered (n = 1,002). More than one answer was allowed, so shares add up to more than 100%.",
         "table": {
           "columns": [
             "Answer",
@@ -1357,47 +1365,47 @@
             [
               "Human operator onboard",
               "53%",
-              530
+              531
             ],
             [
               "Free trial ride or several free trial rides",
-              "40%",
-              401
+              "39%",
+              393
             ],
             [
               "Ability to call by phone",
               "32%",
-              327
+              325
             ],
             [
               "Clear explanation of safety testing",
               "27%",
-              277
+              272
             ],
             [
               "Remote operator available immediately",
-              "22%",
-              217
+              "21%",
+              214
             ],
             [
               "Training/orientation before first ride",
               "19%",
-              193
+              192
             ],
             [
               "Caregiver tracking/notifications",
               "12%",
-              124
+              123
             ],
             [
               "Local organization endorses it",
               "7%",
-              75
+              71
             ],
             [
               "Wheelchair/mobility device support",
               "7%",
-              72
+              70
             ]
           ]
         },
@@ -1415,7 +1423,7 @@
         ],
         "image": "content/images/charts/resident-concerns.png",
         "alt": "Bar chart of very or extremely concerned about each issue. Highest: Winter weather operation (59%).",
-        "caption": "Share of residents who answered (n = 1,013–1,018). Each item was rated separately; n varies slightly by item.",
+        "caption": "Share of residents who answered (n = 1,007–1,011). Each item was rated separately; n varies slightly by item.",
         "table": {
           "columns": [
             "Answer",
@@ -1426,52 +1434,52 @@
             [
               "Winter weather operation",
               "59%",
-              599
+              598
             ],
             [
               "Getting stranded",
-              "58%",
-              584
+              "57%",
+              579
             ],
             [
               "Vehicle safety",
               "57%",
-              585
+              580
             ],
             [
               "Riding without a driver",
               "57%",
-              582
+              578
             ],
             [
               "Not knowing how to get help",
-              "55%",
-              562
+              "56%",
+              560
             ],
             [
               "Cybersecurity/hacking",
               "51%",
-              518
+              517
             ],
             [
               "Vehicle not finding the correct pickup/drop-off location",
-              "50%",
-              511
+              "51%",
+              512
             ],
             [
               "Data sharing",
               "48%",
-              493
+              489
             ],
             [
               "Sharing a ride with strangers",
               "47%",
-              476
+              473
             ],
             [
               "Privacy/cameras",
               "44%",
-              446
+              445
             ]
           ]
         },
@@ -1794,7 +1802,7 @@
             ],
             [
               "Grocery / pharmacy",
-              "32%",
+              "31%",
               "15%"
             ],
             [
@@ -1804,12 +1812,12 @@
             ],
             [
               "School",
-              "6%",
+              "5%",
               "15%"
             ],
             [
               "Social / government services",
-              "7%",
+              "6%",
               "15%"
             ]
           ]
@@ -1827,7 +1835,7 @@
         ],
         "image": "content/images/charts/compare-trip-types-resident.png",
         "alt": "Bar chart of trip types: hardest for residents.",
-        "caption": "Share naming it a most difficult trip. Share of residents who answered (n = 1,011).",
+        "caption": "Share naming it a most difficult trip. Share of residents who answered (n = 1,005).",
         "table": {
           "columns": [
             "Topic",
@@ -1838,27 +1846,27 @@
             [
               "Medical",
               "36%",
-              369
+              365
             ],
             [
               "Grocery / pharmacy",
-              "32%",
-              324
+              "31%",
+              315
             ],
             [
               "Work / employment",
               "19%",
-              193
+              189
             ],
             [
               "School",
-              "6%",
-              60
+              "5%",
+              55
             ],
             [
               "Social / government services",
-              "7%",
-              67
+              "6%",
+              65
             ]
           ]
         }
@@ -1962,7 +1970,7 @@
         ],
         "image": "content/images/charts/compare-concerns-resident.png",
         "alt": "Bar chart of concerns about av service (residents).",
-        "caption": "Share very or extremely concerned. Share of residents who answered (n = 1,013–1,018).",
+        "caption": "Share very or extremely concerned. Share of residents who answered (n = 1,007–1,011).",
         "table": {
           "columns": [
             "Topic",
@@ -1973,17 +1981,17 @@
             [
               "Safety",
               "57%",
-              585
+              580
             ],
             [
               "Winter weather",
               "59%",
-              599
+              598
             ],
             [
               "Cybersecurity",
               "51%",
-              518
+              517
             ]
           ]
         }
@@ -2082,7 +2090,7 @@
         ],
         "image": "content/images/charts/compare-service-model-resident.png",
         "alt": "Bar chart of most useful service model (residents).",
-        "caption": "Share choosing that model. Share of residents who answered (n = 1,016).",
+        "caption": "Share choosing that model. Share of residents who answered (n = 1,009).",
         "table": {
           "columns": [
             "Topic",
@@ -2093,12 +2101,12 @@
             [
               "On-demand door-to-door",
               "21%",
-              217
+              214
             ],
             [
               "Shuttle / fixed route",
               "9%",
-              94
+              90
             ],
             [
               "Linked to existing transit",
@@ -2108,7 +2116,7 @@
             [
               "Not sure",
               "30%",
-              305
+              306
             ]
           ]
         }

@@ -50,8 +50,19 @@ def cleaning_section(cleaning):
             rows += [["Not eligible (see section 2)", removed(rep["screening_removed"]), ""]]
         if "quality_removed" in rep:
             rows += [["Low quality (see section 3)", removed(rep["quality_removed"]), ""]]
+        a = rep.get("approved_list")
+        if a:
+            rows += [["Kept by the rules above", f"{a['by_rules']:,}", ""],
+                     ["Final: Dr. Li's reviewed list of approved responses", f"{a['approved']:,}", ""]]
         rows += [["**Counted on the website**", f"**{rep['analyzed']:,}**", ""]]
         lines += table(["Step", "Rows", "Fail in total"], rows, right=(1, 2)) + [""]
+        if a:
+            lines += [f"**The review is complete.** The website counts exactly the {a['approved']:,} residents on "
+                      f"Dr. Li's reviewed list (`content/response/{a['file']}`, private). The rules in sections 1–3 "
+                      f"still run as a cross-check: they keep {a['by_rules']:,}, and {a['both']:,} of those are on "
+                      f"the list. {a['rules_only']:,} kept by the rules were rejected on review, and "
+                      f"{a['list_only']:,} that the rules would remove were approved on review. A reviewer reading "
+                      "the answers decides cases the rules cannot (see section 3).", ""]
     return lines
 
 
@@ -66,7 +77,8 @@ def screening_section(screening, eligibility):
     lines += table(["Rule", "Removed", "Fail in total"], rows, right=(1, 2)) + [""]
     notes = [f"**Pilot:** the audit removed 2 pilot responses. The two earliest finished responses (started before "
              f"{PILOT_BEFORE}) come before the soft launch, a cluster of responses from Oct 26 14:57. The cut-off is "
-             "inferred from the dates; confirm it with Dr. Li.",
+             "inferred from the dates and only approximates the audit: the pilot records were specific responses, "
+             "and Dr. Li's reviewed list (section 1) is what counts.",
              "**Adult eligibility:** a blank E1 counts as unresolved, so it is not counted.",
              "**ZIP:** E3 (the ZIP code of the person the answers are about) must be rural by the USDA ERS 2020 "
              "ZIP code RUCA classification, the reference used in Dr. Li's analysis: primary RUCA code 4–6 "
